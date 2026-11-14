@@ -35,7 +35,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 270,
-    "tooltip": "Nivel Básico. Elige un tiempo de espera de la lista. En Intermedio puedes escribir cualquier valor.",
+    "tooltip": Blockly.Msg.TOOLTIP_DELAY_MS_BASIC,
     "helpUrl": ""
   },
 {
@@ -47,7 +47,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 270,
-    "tooltip": "Nivel Avanzado. El tiempo de espera puede ser una variable o expresión. Permite delays dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_DELAY_MS_ADVANCED,
     "helpUrl": ""
   },
 {

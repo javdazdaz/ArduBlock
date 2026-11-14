@@ -34,6 +34,20 @@ export const blocks = [
     "helpUrl": ""
   },
 {
+    "type": "afmotor_dc_speed_advanced",
+    "message0": Blockly.Msg.MSG_AFMOTOR_DC_SPEED,
+    "args0": [
+      { "type": "field_input", "name": "NAME", "text": "motor1" },
+      { "type": "input_value", "name": "SPEED", "check": "Number" }
+    ],
+    "inputsInline": true,
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 310,
+    "tooltip": Blockly.Msg.TOOLTIP_AFMOTOR_DC_SPEED_ADVANCED,
+    "helpUrl": ""
+  },
+{
     "type": "afmotor_dc_run",
     "message0": Blockly.Msg.MSG_AFMOTOR_DC_RUN,
     "args0": [
@@ -79,6 +93,20 @@ export const blocks = [
     "nextStatement": null,
     "colour": 310,
     "tooltip": Blockly.Msg.TOOLTIP_AFMOTOR_STEPPER_SPEED,
+    "helpUrl": ""
+  },
+{
+    "type": "afmotor_stepper_speed_advanced",
+    "message0": Blockly.Msg.MSG_AFMOTOR_STEPPER_SPEED,
+    "args0": [
+      { "type": "field_input", "name": "NAME", "text": "stepper1" },
+      { "type": "input_value", "name": "RPM", "check": "Number" }
+    ],
+    "inputsInline": true,
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 310,
+    "tooltip": Blockly.Msg.TOOLTIP_AFMOTOR_STEPPER_SPEED_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -182,6 +210,20 @@ export const blocks = [
     "helpUrl": ""
   },
 {
+    "type": "afmotor_servo_write_advanced",
+    "message0": Blockly.Msg.MSG_AFMOTOR_SERVO_WRITE,
+    "args0": [
+      { "type": "field_input", "name": "NAME", "text": "servo1" },
+      { "type": "input_value", "name": "ANGLE", "check": "Number" }
+    ],
+    "inputsInline": true,
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 310,
+    "tooltip": Blockly.Msg.TOOLTIP_AFMOTOR_SERVO_WRITE_ADVANCED,
+    "helpUrl": ""
+  },
+{
     "type": "afmotor_servo_write_us",
     "message0": Blockly.Msg.MSG_AFMOTOR_SERVO_WRITE_US,
     "args0": [
@@ -193,6 +235,20 @@ export const blocks = [
     "nextStatement": null,
     "colour": 310,
     "tooltip": Blockly.Msg.TOOLTIP_AFMOTOR_SERVO_WRITE_US,
+    "helpUrl": ""
+  },
+{
+    "type": "afmotor_servo_write_us_advanced",
+    "message0": Blockly.Msg.MSG_AFMOTOR_SERVO_WRITE_US,
+    "args0": [
+      { "type": "field_input", "name": "NAME", "text": "servo1" },
+      { "type": "input_value", "name": "US", "check": "Number" }
+    ],
+    "inputsInline": true,
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 310,
+    "tooltip": Blockly.Msg.TOOLTIP_AFMOTOR_SERVO_WRITE_US_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -238,6 +294,12 @@ cppGenerator.forBlock['afmotor_dc_speed'] = function(block) {
   const speed = block.getFieldValue('SPEED');
   return name + '.setSpeed(' + speed + ');\n';
 };
+// ── afmotor_dc_speed_advanced (N3) ────────────
+cppGenerator.forBlock['afmotor_dc_speed_advanced'] = function(block) {
+  const name = block.getFieldValue('NAME') || 'motor1';
+  const speed = cppGenerator.valueToCode(block, 'SPEED', cppGenerator.ORDER_ATOMIC) || '200';
+  return name + '.setSpeed(' + speed + ');\n';
+};
 // ── afmotor_dc_run ────────────────────────────
 cppGenerator.forBlock['afmotor_dc_run'] = function(block) {
   const name = block.getFieldValue('NAME') || 'motor1';
@@ -256,6 +318,12 @@ cppGenerator.forBlock['afmotor_stepper_create'] = function(block) {
 cppGenerator.forBlock['afmotor_stepper_speed'] = function(block) {
   const name = block.getFieldValue('NAME') || 'stepper1';
   const rpm = block.getFieldValue('RPM');
+  return name + '.setSpeed(' + rpm + ');\n';
+};
+// ── afmotor_stepper_speed_advanced (N3) ───────
+cppGenerator.forBlock['afmotor_stepper_speed_advanced'] = function(block) {
+  const name = block.getFieldValue('NAME') || 'stepper1';
+  const rpm = cppGenerator.valueToCode(block, 'RPM', cppGenerator.ORDER_ATOMIC) || '60';
   return name + '.setSpeed(' + rpm + ');\n';
 };
 // ── afmotor_stepper_step ──────────────────────
@@ -300,10 +368,22 @@ cppGenerator.forBlock['afmotor_servo_write'] = function(block) {
   const angle = block.getFieldValue('ANGLE');
   return name + '.write(' + angle + ');\n';
 };
+// ── afmotor_servo_write_advanced (N3) ─────────
+cppGenerator.forBlock['afmotor_servo_write_advanced'] = function(block) {
+  const name = (block.getFieldValue('NAME') || 'servo1').trim();
+  const angle = cppGenerator.valueToCode(block, 'ANGLE', cppGenerator.ORDER_ATOMIC) || '90';
+  return name + '.write(' + angle + ');\n';
+};
 // ── afmotor_servo_write_us ────────────────────
 cppGenerator.forBlock['afmotor_servo_write_us'] = function(block) {
   const name = (block.getFieldValue('NAME') || 'servo1').trim();
   const us = block.getFieldValue('US');
+  return name + '.writeMicroseconds(' + us + ');\n';
+};
+// ── afmotor_servo_write_us_advanced (N3) ──────
+cppGenerator.forBlock['afmotor_servo_write_us_advanced'] = function(block) {
+  const name = (block.getFieldValue('NAME') || 'servo1').trim();
+  const us = cppGenerator.valueToCode(block, 'US', cppGenerator.ORDER_ATOMIC) || '1500';
   return name + '.writeMicroseconds(' + us + ');\n';
 };
 // ── afmotor_servo_read ────────────────────────

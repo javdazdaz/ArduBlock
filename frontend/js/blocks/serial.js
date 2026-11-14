@@ -34,7 +34,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 20,
-    "tooltip": "Nivel Avanzado. El baud rate puede ser una variable o expresión. Permite cambiar la velocidad de comunicación dinámicamente.",
+    "tooltip": Blockly.Msg.TOOLTIP_SERIAL_BEGIN_ADVANCED,
     "helpUrl": ""
   },
 {

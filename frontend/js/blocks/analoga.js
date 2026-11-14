@@ -15,7 +15,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 40,
-    "tooltip": "El pin puede ser una variable o expresión. El valor PWM se ingresa como número (0-255).",
+    "tooltip": Blockly.Msg.TOOLTIP_ANALOG_WRITE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -33,7 +33,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 40,
-    "tooltip": "Elige el pin PWM de una lista (solo los pines con ~ en la placa). El valor va de 0 a 255.",
+    "tooltip": Blockly.Msg.TOOLTIP_ANALOG_WRITE_BASIC,
     "helpUrl": ""
   },
 {
@@ -51,7 +51,7 @@ export const blocks = [
     ],
     "output": "Number",
     "colour": 40,
-    "tooltip": "Elige el pin analógico de una lista (A0-A15). Lee valores de 0 a 1023 sin necesidad de pinMode.",
+    "tooltip": Blockly.Msg.TOOLTIP_ANALOG_READ_BASIC,
     "helpUrl": ""
   },
 {
@@ -62,7 +62,7 @@ export const blocks = [
     ],
     "output": "Number",
     "colour": 40,
-    "tooltip": "El pin analógico puede ser una variable o expresión. Permite leer sensores en pines dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_ANALOG_READ_ADVANCED,
     "helpUrl": ""
   }
 ];

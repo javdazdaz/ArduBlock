@@ -25,10 +25,11 @@ describe('categoría Motor AF', () => {
     expect(categorias(conInclude)).toContain('CAT_AFMOTOR');
   });
 
-  it('la categoría trae los catorce bloques del shield', () => {
-    expect(AFMOTOR_CATEGORY_BLOCKS).toHaveLength(14);
+  it('la categoría trae los dieciocho bloques del shield', () => {
+    expect(AFMOTOR_CATEGORY_BLOCKS).toHaveLength(18);
     expect(AFMOTOR_CATEGORY_BLOCKS.map(b => b.type)).toContain('afmotor_servo_create');
     expect(AFMOTOR_CATEGORY_BLOCKS.map(b => b.type)).toContain('afmotor_servo_attach');
+    expect(AFMOTOR_CATEGORY_BLOCKS.every(b => b.level === 3)).toBe(true);
     expect(AFMOTOR_CATEGORY_BLOCKS.every(b => b.kind === 'block')).toBe(true);
   });
 });

@@ -62,7 +62,7 @@
                                       "id": "ll9",
                                       "fields": {
                                         "PIN": "2",
-                                        "MODE": "INPUT"
+                                        "MODE": "INPUT_PULLUP"
                                       }
                                     }
                                   }

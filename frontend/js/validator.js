@@ -355,18 +355,18 @@ function validateWorkspace(workspace) {
   // ═══ R6g: motor o servo declarado sin su bloque de ajuste ═══
   // El create solo declara: sin el segundo bloque la instancia existe y no se
   // mueve, porque AF_DCMotor y AF_Stepper arrancan en velocidad 0.
-  const nombresDe = (tipo) => new Set(
-    findAllBlocksOfType(workspace, tipo)
+  const nombresDe = (...tipos) => new Set(
+    tipos.flatMap(t => findAllBlocksOfType(workspace, t))
       .map(b => (b.getFieldValue('NAME') || '').trim())
       .filter(Boolean)
   );
   const paresAjuste = [
-    ['afmotor_dc_create', 'afmotor_dc_speed', 'val_afmotor_sin_velocidad'],
-    ['afmotor_stepper_create', 'afmotor_stepper_speed', 'val_afmotor_sin_rpm'],
-    ['afmotor_servo_create', 'afmotor_servo_attach', 'val_afmotor_sin_conectar'],
+    ['afmotor_dc_create', ['afmotor_dc_speed', 'afmotor_dc_speed_advanced'], 'val_afmotor_sin_velocidad'],
+    ['afmotor_stepper_create', ['afmotor_stepper_speed', 'afmotor_stepper_speed_advanced'], 'val_afmotor_sin_rpm'],
+    ['afmotor_servo_create', ['afmotor_servo_attach'], 'val_afmotor_sin_conectar'],
   ];
-  for (const [tipoCrear, tipoAjustar, clave] of paresAjuste) {
-    const ajustados = nombresDe(tipoAjustar);
+  for (const [tipoCrear, tiposAjustar, clave] of paresAjuste) {
+    const ajustados = nombresDe(...tiposAjustar);
     for (const bloque of findAllBlocksOfType(workspace, tipoCrear)) {
       const nombre = (bloque.getFieldValue('NAME') || '').trim();
       if (!nombre || ajustados.has(nombre)) continue;
@@ -375,6 +375,28 @@ function validateWorkspace(workspace) {
         severity: 'warning',
         message: t(clave, { name: nombre }),
         blocks: [bloque]
+      });
+    }
+  }
+
+  // ═══ R6h: dos motores declarados en el mismo canal ═══
+  // El canal es el puente H: dos objetos sobre el mismo comparten salidas y
+  // ninguno de los dos manda.
+  for (const tipo of ['afmotor_dc_create', 'afmotor_stepper_create']) {
+    const porCanal = new Map();
+    for (const bloque of findAllBlocksOfType(workspace, tipo)) {
+      const canal = bloque.getFieldValue('CHANNEL');
+      if (!canal) continue;
+      if (!porCanal.has(canal)) porCanal.set(canal, []);
+      porCanal.get(canal).push(bloque);
+    }
+    for (const [canal, bloques] of porCanal) {
+      if (bloques.length < 2) continue;
+      warnings.push({
+        type: 'afmotor_canal_repetido',
+        severity: 'error',
+        message: t('val_afmotor_canal_repetido', { canal, n: bloques.length }),
+        blocks: bloques
       });
     }
   }

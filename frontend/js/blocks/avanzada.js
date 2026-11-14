@@ -46,7 +46,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "Elige el pin y la nota musical de listas.",
+    "tooltip": Blockly.Msg.TOOLTIP_TONE_OUTPUT_BASIC,
     "helpUrl": ""
   },
 {
@@ -86,7 +86,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "Elige el pin, la nota musical y la duración de listas.",
+    "tooltip": Blockly.Msg.TOOLTIP_TONE_DURATION_BASIC,
     "helpUrl": ""
   },
 {
@@ -99,7 +99,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "El pin y la frecuencia pueden ser variables o expresiones. Permite melodías dinámicas desde arreglos.",
+    "tooltip": Blockly.Msg.TOOLTIP_TONE_OUTPUT_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -131,7 +131,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "El pin, frecuencia y duración pueden ser variables o expresiones. Permite melodías completamente dinámicas.",
+    "tooltip": Blockly.Msg.TOOLTIP_TONE_DURATION_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -155,7 +155,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "El pin puede ser una variable o expresión. Permite detener tonos en pines dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_NO_TONE_OUTPUT_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -181,7 +181,7 @@ export const blocks = [
     ],
     "output": "Number",
     "colour": 180,
-    "tooltip": "El pin y el timeout pueden ser variables o expresiones. Permite medición de pulsos con parámetros dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_PULSE_IN_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -201,7 +201,7 @@ export const blocks = [
     ],
     "output": "Number",
     "colour": 180,
-    "tooltip": "Elige el pin de una lista para medir la duración de un pulso en microsegundos.",
+    "tooltip": Blockly.Msg.TOOLTIP_PULSE_IN_BASIC,
     "helpUrl": ""
   },
 {
@@ -222,7 +222,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "Elige el pin de interrupción de una lista (solo pines 2 y 3 en Arduino Uno).",
+    "tooltip": Blockly.Msg.TOOLTIP_ATTACH_INTERRUPT_BASIC,
     "helpUrl": ""
   },
 {
@@ -256,7 +256,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 180,
-    "tooltip": "El pin de interrupción puede ser una variable. Permite configurar interrupciones en pines dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_ATTACH_INTERRUPT_ADVANCED,
     "helpUrl": ""
   }
 ];
