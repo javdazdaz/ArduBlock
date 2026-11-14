@@ -50,7 +50,7 @@ describe('ejemplo SensorLlamaWebSocket', () => {
     expect(sketch).toContain('PRUEBA LLAMA');
     expect(sketch).toContain('WiFi.beginAP("MiArduino", "12345678");');
     expect(sketch).toContain('WiFiServer server(80);');
-    expect(sketch).toContain('pinMode(2, INPUT);');
+    expect(sketch).toContain('pinMode(2, INPUT_PULLUP);');
     // Un solo servidor: el WebSocket entra por el puerto de la página.
     expect(sketch).not.toContain('_wsServer');
   });
@@ -71,7 +71,7 @@ describe('ejemplo SensorLlamaWebSocket', () => {
 
     const setup = sketch.indexOf('void setup()');
     const loop = sketch.indexOf('void loop()');
-    const pinMode = sketch.indexOf('pinMode(2, INPUT);');
+    const pinMode = sketch.indexOf('pinMode(2, INPUT_PULLUP);');
     expect(pinMode).toBeGreaterThan(setup);
     expect(pinMode).toBeLessThan(loop);
   });

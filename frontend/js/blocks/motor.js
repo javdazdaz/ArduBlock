@@ -36,7 +36,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 310,
-    "tooltip": "Nivel Avanzado. Los pasos por revolución y pines pueden ser variables. Permite configurar el motor paso a paso con parámetros dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_STEPPER_CREATE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -62,7 +62,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 310,
-    "tooltip": "Nivel Avanzado. La velocidad RPM puede ser una variable o expresión. Permite cambiar la velocidad del motor dinámicamente.",
+    "tooltip": Blockly.Msg.TOOLTIP_STEPPER_SPEED_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -88,7 +88,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 310,
-    "tooltip": "Nivel Avanzado. El número de pasos puede ser una variable o expresión. Permite controlar la posición del motor desde un bucle.",
+    "tooltip": Blockly.Msg.TOOLTIP_STEPPER_STEP_ADVANCED,
     "helpUrl": ""
   }
 ];

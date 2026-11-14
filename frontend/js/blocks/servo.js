@@ -28,7 +28,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 300,
-    "tooltip": "Nivel Avanzado. El pin del servo puede ser una variable o expresión. Permite crear el servo en un pin configurable dinámicamente.",
+    "tooltip": Blockly.Msg.TOOLTIP_SERVO_CREATE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -54,7 +54,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 300,
-    "tooltip": "Nivel Avanzado. El ángulo puede ser una variable o expresión. Permite mover el servo dinámicamente desde un bucle o sensor.",
+    "tooltip": Blockly.Msg.TOOLTIP_SERVO_WRITE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -80,7 +80,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 300,
-    "tooltip": "Nivel Avanzado. Los microsegundos pueden ser una variable o expresión. Permite control preciso del servo con valores calculados.",
+    "tooltip": Blockly.Msg.TOOLTIP_SERVO_WRITE_US_ADVANCED,
     "helpUrl": ""
   }
 ];

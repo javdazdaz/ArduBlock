@@ -44,7 +44,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 340,
-    "tooltip": "Nivel Avanzado. Todos los pines y dimensiones del LCD pueden ser variables o expresiones. Permite configuración completamente dinámica del display.",
+    "tooltip": Blockly.Msg.TOOLTIP_LCD_CREATE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -85,7 +85,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 340,
-    "tooltip": "Nivel Avanzado. La columna y fila pueden ser variables o expresiones. Permite posicionar el cursor dinámicamente desde un bucle.",
+    "tooltip": Blockly.Msg.TOOLTIP_LCD_SET_CURSOR_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -127,7 +127,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 340,
-    "tooltip": "Nivel Avanzado. Las columnas y filas pueden ser variables o expresiones. Permite configurar el display con dimensiones dinámicas.",
+    "tooltip": Blockly.Msg.TOOLTIP_LCD_I2C_CREATE_ADVANCED,
     "helpUrl": ""
   }
 ];

@@ -32,7 +32,7 @@ export const blocks = [
     ],
     "output": "Number",
     "style": "math_blocks",
-    "tooltip": "Nivel Avanzado. Todos los rangos pueden ser variables o expresiones. Permite mapeos completamente dinámicos.",
+    "tooltip": Blockly.Msg.TOOLTIP_MAP_VALUE_ADVANCED,
     "helpUrl": ""
   },
 {

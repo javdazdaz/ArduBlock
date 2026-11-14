@@ -190,4 +190,70 @@ describe('AFMotor: declarar y ajustar son bloques distintos', () => {
     expect(aviso).toBeTruthy();
     expect(aviso.message).toContain('servo1');
   });
+
+  it('dos motores en el mismo canal avisan', () => {
+    const avisos = avisosDe([
+      ['afmotor_dc_create', { NAME: 'motor1', CHANNEL: '1' }],
+      ['afmotor_dc_create', { NAME: 'motor2', CHANNEL: '1' }],
+      ['afmotor_dc_speed', { NAME: 'motor1', SPEED: '120' }, 'setup'],
+      ['afmotor_dc_speed', { NAME: 'motor2', SPEED: '120' }, 'setup'],
+    ]);
+    const aviso = avisos.find(a => a.type === 'afmotor_canal_repetido');
+    expect(aviso).toBeTruthy();
+    expect(aviso.message).toContain('canal 1');
+  });
+
+  it('dos motores en canales distintos no avisan', () => {
+    const avisos = avisosDe([
+      ['afmotor_dc_create', { NAME: 'motor1', CHANNEL: '1' }],
+      ['afmotor_dc_create', { NAME: 'motor2', CHANNEL: '2' }],
+      ['afmotor_dc_speed', { NAME: 'motor1', SPEED: '120' }, 'setup'],
+      ['afmotor_dc_speed', { NAME: 'motor2', SPEED: '120' }, 'setup'],
+    ]);
+    expect(avisos.some(a => a.type === 'afmotor_canal_repetido')).toBe(false);
+  });
+
+  it('el ajuste por entrada de valor también cuenta como ajuste', () => {
+    const avisos = avisosDe([
+      ['afmotor_dc_create', { NAME: 'motor1', CHANNEL: '1' }],
+      ['afmotor_dc_speed_advanced', { NAME: 'motor1' }, 'setup'],
+    ]);
+    expect(avisos.some(a => a.type === 'afmotor_sin_ajuste')).toBe(false);
+  });
+});
+
+describe('AFMotor: variantes con valor por entrada', () => {
+  function codigoCon(tipo, campos, entrada, valor) {
+    const ws = new Blockly.Workspace();
+    try {
+      const b = ws.newBlock(tipo);
+      for (const [campo, v] of Object.entries(campos)) b.setFieldValue(v, campo);
+      const num = ws.newBlock('math_number');
+      num.setFieldValue(valor, 'NUM');
+      b.getInput(entrada).connection.connect(num.outputConnection);
+      return cppGenerator.blockToCode(b);
+    } finally {
+      ws.dispose();
+    }
+  }
+
+  it('la velocidad del DC acepta una expresión', () => {
+    expect(codigoCon('afmotor_dc_speed_advanced', { NAME: 'motor1' }, 'SPEED', '80'))
+      .toBe('motor1.setSpeed(80);\n');
+  });
+
+  it('las RPM del stepper aceptan una expresión', () => {
+    expect(codigoCon('afmotor_stepper_speed_advanced', { NAME: 'stepper1' }, 'RPM', '25'))
+      .toBe('stepper1.setSpeed(25);\n');
+  });
+
+  it('el ángulo del servo acepta una expresión', () => {
+    expect(codigoCon('afmotor_servo_write_advanced', { NAME: 'servo1' }, 'ANGLE', '135'))
+      .toBe('servo1.write(135);\n');
+  });
+
+  it('el ancho de pulso acepta una expresión', () => {
+    expect(codigoCon('afmotor_servo_write_us_advanced', { NAME: 'servo1' }, 'US', '1750'))
+      .toBe('servo1.writeMicroseconds(1750);\n');
+  });
 });

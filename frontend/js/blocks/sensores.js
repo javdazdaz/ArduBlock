@@ -30,7 +30,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 80,
-    "tooltip": "Nivel Avanzado. El pin del sensor puede ser una variable. Permite crear el sensor en un pin configurable.",
+    "tooltip": Blockly.Msg.TOOLTIP_DHT_CREATE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -80,7 +80,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 80,
-    "tooltip": "Nivel Avanzado. Los pines TRIG y ECHO pueden ser variables. Permite conectar el sensor a pines configurables dinámicamente.",
+    "tooltip": Blockly.Msg.TOOLTIP_ULTRASONIC_CREATE_ADVANCED,
     "helpUrl": ""
   },
 {

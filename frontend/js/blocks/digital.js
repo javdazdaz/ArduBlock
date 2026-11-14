@@ -30,7 +30,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 60,
-    "tooltip": "Elige el pin de una lista y configura si es de entrada o salida.",
+    "tooltip": Blockly.Msg.TOOLTIP_PIN_MODE_BASIC,
     "helpUrl": ""
   },
 {
@@ -49,7 +49,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 60,
-    "tooltip": "El pin puede ser una variable o expresión matemática. Útil para configurar pines desde un bucle.",
+    "tooltip": Blockly.Msg.TOOLTIP_PIN_MODE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -76,7 +76,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 60,
-    "tooltip": "Elige el pin de una lista y escribe HIGH (encendido) o LOW (apagado).",
+    "tooltip": Blockly.Msg.TOOLTIP_DIGITAL_WRITE_BASIC,
     "helpUrl": ""
   },
 {
@@ -105,7 +105,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 60,
-    "tooltip": "Nombre anterior del bloque de escritura digital; se conserva para abrir proyectos guardados con él.",
+    "tooltip": Blockly.Msg.TOOLTIP_DIGITAL_WRITE,
     "helpUrl": ""
   },
 {
@@ -123,7 +123,7 @@ export const blocks = [
     "previousStatement": null,
     "nextStatement": null,
     "colour": 60,
-    "tooltip": "El pin puede ser una variable o expresión. Útil para controlar pines desde un bucle o arreglo.",
+    "tooltip": Blockly.Msg.TOOLTIP_DIGITAL_WRITE_ADVANCED,
     "helpUrl": ""
   },
 {
@@ -143,7 +143,7 @@ export const blocks = [
     ],
     "output": "Boolean",
     "colour": 60,
-    "tooltip": "Elige el pin de una lista y lee su valor digital (HIGH o LOW).",
+    "tooltip": Blockly.Msg.TOOLTIP_DIGITAL_READ_BASIC,
     "helpUrl": ""
   },
 {
@@ -154,7 +154,7 @@ export const blocks = [
     ],
     "output": "Boolean",
     "colour": 60,
-    "tooltip": "El pin puede ser una variable o expresión. Útil para leer pines desde un bucle.",
+    "tooltip": Blockly.Msg.TOOLTIP_DIGITAL_READ_ADVANCED,
     "helpUrl": ""
   }
 ];
