@@ -234,6 +234,7 @@ const _FULL_TOOLBOX_TEMPLATE = [
   { kind: 'block', type: 'delay_ms', level: 2 },
   { kind: 'block', type: 'delay_ms_advanced', level: 3 },
   { kind: 'block', type: 'millis', level: 2 },
+  { kind: 'block', type: 'cada_ms', level: 2 },
   { kind: 'block', type: 'tone_output_basic', level: 2 },
   { kind: 'block', type: 'tone_duration_basic', level: 1 },
   { kind: 'block', type: 'tone_output_advanced', level: 3 },
@@ -251,6 +252,8 @@ const _FULL_TOOLBOX_TEMPLATE = [
   { kind: 'block', type: 'dht_create', level: 3 },
   { kind: 'block', type: 'dht_temp', level: 3 },
   { kind: 'block', type: 'dht_humidity', level: 3 },
+  { kind: 'block', type: 'lm35_temp', level: 2 },
+  { kind: 'block', type: 'adc_resolucion', level: 3 },
   { kind: 'block', type: 'ultrasonic_create', level: 2 },
   { kind: 'block', type: 'ultrasonic_read', level: 2 },
   { kind: 'block', type: 'hw201_detecta', level: 3 },
@@ -418,7 +421,8 @@ export function buildToolboxForBoard(fqbn, level, options = {}) {
           { 'kind': 'block', 'type': 'delay_ms_basic', 'level': 1 },
           { 'kind': 'block', 'type': 'delay_ms_advanced', 'level': 3 },
           { 'kind': 'block', 'type': 'delay_microseconds', 'level': 3 },
-          { 'kind': 'block', 'type': 'millis', 'level': 2 }
+          { 'kind': 'block', 'type': 'millis', 'level': 2 },
+          { 'kind': 'block', 'type': 'cada_ms', 'level': 2 }
         ]},
       { 'kind': 'category', 'name': '%{BKY_CAT_MATEMATICAS}', 'colour': '#4f86c2', 'level': 1,
         'contents': [
@@ -512,6 +516,8 @@ export function buildToolboxForBoard(fqbn, level, options = {}) {
           { 'kind': 'block', 'type': 'dht_create_advanced', 'level': 3 },
           { 'kind': 'block', 'type': 'dht_temp', 'level': 3 },
           { 'kind': 'block', 'type': 'dht_humidity', 'level': 3 },
+          { 'kind': 'block', 'type': 'lm35_temp', 'level': 2 },
+          { 'kind': 'block', 'type': 'adc_resolucion', 'level': 3 },
           { 'kind': 'block', 'type': 'ultrasonic_create', 'level': 2 },
           { 'kind': 'block', 'type': 'ultrasonic_create_advanced', 'level': 3 },
           { 'kind': 'block', 'type': 'ultrasonic_read', 'level': 2 },

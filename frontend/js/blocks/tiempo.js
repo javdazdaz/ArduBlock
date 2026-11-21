@@ -69,6 +69,22 @@ export const blocks = [
     "colour": 270,
     "tooltip": Blockly.Msg.TOOLTIP_DELAY_US,
     "helpUrl": ""
+  },
+{
+    "type": "cada_ms",
+    "message0": Blockly.Msg.MSG_CADA_MS,
+    "args0": [
+      { "type": "field_number", "name": "MS", "value": 1000, "min": 10 }
+    ],
+    "message1": Blockly.Msg.MSG_CADA_MS_DO,
+    "args1": [
+      { "type": "input_statement", "name": "DO" }
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 270,
+    "tooltip": Blockly.Msg.TOOLTIP_CADA_MS,
+    "helpUrl": ""
   }
 ];
 
@@ -91,6 +107,20 @@ cppGenerator.forBlock['delay_ms_advanced'] = function(block) {
 // ── millis ───────────────────────────────────
 cppGenerator.forBlock['millis'] = function(_block) {
   return ['millis()', cppGenerator.ORDER_ATOMIC];
+};
+// ── cada_ms ───────────────────────────────────
+// El temporizador es estático y propio del bloque: el loop sigue corriendo y el
+// WebSocket se atiende entre vueltas, cosa que un delay() de 2 s no permite.
+cppGenerator.forBlock['cada_ms'] = function(block) {
+  const ms = parseInt(block.getFieldValue('MS'), 10) || 1000;
+  const cuerpo = cppGenerator.statementToCode(block, 'DO') || '  // sin acciones\n';
+  cppGenerator._cadaN = (cppGenerator._cadaN || 0) + 1;
+  const marca = '_cada' + cppGenerator._cadaN;
+  return 'static unsigned long ' + marca + ' = 0;\n' +
+         'if (millis() - ' + marca + ' >= ' + ms + 'UL) {\n' +
+         '  ' + marca + ' = millis();\n' +
+         cuerpo +
+         '}\n';
 };
 // ── delay_microseconds ───────────────────────
 cppGenerator.forBlock['delay_microseconds'] = function(block) {

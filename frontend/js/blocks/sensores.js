@@ -163,6 +163,33 @@ export const blocks = [
     "colour": 80,
     "tooltip": Blockly.Msg.TOOLTIP_HW201_ESPERAR_LIBRE,
     "helpUrl": ""
+  },
+{
+    "type": "lm35_temp",
+    "message0": Blockly.Msg.MSG_LM35_TEMP,
+    "args0": [
+      { "type": "field_dropdown", "name": "PIN",
+        "options": [["A0", "0"], ["A1", "1"], ["A2", "2"], ["A3", "3"], ["A4", "4"], ["A5", "5"]]
+      }
+    ],
+    "output": "Number",
+    "colour": 80,
+    "tooltip": Blockly.Msg.TOOLTIP_LM35_TEMP,
+    "helpUrl": ""
+  },
+{
+    "type": "adc_resolucion",
+    "message0": Blockly.Msg.MSG_ADC_RESOLUCION,
+    "args0": [
+      { "type": "field_dropdown", "name": "BITS",
+        "options": [["14", "14"], ["12", "12"], ["10", "10"]]
+      }
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 80,
+    "tooltip": Blockly.Msg.TOOLTIP_ADC_RESOLUCION,
+    "helpUrl": ""
   }
 ];
 
@@ -195,6 +222,21 @@ cppGenerator.forBlock['hw201_esperar_detecta'] = function(block) {
 cppGenerator.forBlock['hw201_esperar_libre'] = function(block) {
   const pin = hw201Pin(block);
   return 'while (digitalRead(' + pin + ') == ' + hw201Nivel(block) + ') {\n  delay(10);\n}\n';
+};
+// ── lm35_temp ──────────────────────────────────
+// La conversión vive en _lm35_c(); el bloque solo pide la lectura del pin.
+cppGenerator.forBlock['lm35_temp'] = function(block) {
+  cppGenerator._adcUsed = true;
+  const pin = block.getFieldValue('PIN') || '0';
+  return ['_lm35_c(A' + pin + ')', cppGenerator.ORDER_ATOMIC];
+};
+// ── adc_resolucion ─────────────────────────────
+// No emite nada: fija la resolución que buildAdc() escribe en el sketch.
+cppGenerator.forBlock['adc_resolucion'] = function(block) {
+  cppGenerator._adcUsed = true;
+  const bits = parseInt(block.getFieldValue('BITS'), 10);
+  cppGenerator._adcBits = (bits === 12 || bits === 14) ? bits : 10;
+  return '';
 };
 // ── dht_create ─────────────────────────────────
 cppGenerator._dhtInstances = [];
@@ -254,4 +296,37 @@ cppGenerator.forBlock['ultrasonic_read'] = function(block) {
   if (!inst) return ['0', cppGenerator.ORDER_ATOMIC];
   return [name + '_read()', cppGenerator.ORDER_ATOMIC];
 };
+}
+
+// ═══ C++ de la lectura del LM35 ═══════════════════════
+//
+// _adcIniciar() fija la resolución y mide la tensión real de referencia. En el
+// R4 el ADC llega a 14 bits y AVCC no es exactamente 5 V; en el AVR queda en
+// 10 bits y 5 V, que es lo único que el core permite.
+export function buildAdc(bits) {
+  const b = (bits === 12 || bits === 14) ? bits : 10;
+
+  const globals =
+`// ── LM35: resolución del ADC y tensión de referencia ──
+int _adcBits = ${b};
+float _adcVref = 5.0;
+`;
+
+  const helpers =
+`void _adcIniciar() {
+#if defined(ARDUINO_ARCH_RENESAS)
+  analogReadResolution(_adcBits);
+  _adcVref = analogReference();
+#endif
+}
+
+// LM35: 10 mV por °C. Promedia ocho lecturas para bajar el ruido del ADC.
+float _lm35_c(uint8_t pin) {
+  long suma = 0;
+  for (int i = 0; i < 8; i++) { suma += analogRead(pin); delay(2); }
+  return (suma / 8.0) * _adcVref / ((1 << _adcBits) - 1) * 100.0;
+}
+`;
+
+  return { globals, helpers };
 }
