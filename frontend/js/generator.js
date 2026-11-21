@@ -42,7 +42,7 @@ import { registerGenerators as regTiempo }     from './blocks/tiempo.js';
 import { registerGenerators as regSerial }     from './blocks/serial.js';
 import { registerGenerators as regServo }      from './blocks/servo.js';
 import { registerGenerators as regLcd }        from './blocks/lcd.js';
-import { registerGenerators as regSensores }   from './blocks/sensores.js';
+import { registerGenerators as regSensores, buildAdc }   from './blocks/sensores.js';
 import { registerGenerators as regMotor }      from './blocks/motor.js';
 import { registerGenerators as regMatematicas } from './blocks/matematicas.js';
 import { registerGenerators as regVariables }  from './blocks/variables.js';
@@ -546,6 +546,9 @@ export function generateArduinoCode(workspace) {
   cppGenerator._salidaEstadoTextoUsed = false;
   cppGenerator._salidasDecl = [];
   cppGenerator._hw201Pins = [];
+  cppGenerator._adcUsed = false;
+  cppGenerator._adcBits = 10;
+  cppGenerator._cadaN = 0;
 
   // ── Sensor ultrasónico: registrar las instancias antes de recorrer los
   // bloques. El helper lo pide el bloque de lectura, que puede estar en el
@@ -1002,6 +1005,13 @@ export function generateArduinoCode(workspace) {
     sketch += sal.helpers;
   }
 
+  // ── LM35: resolución del ADC y conversión a °C ──
+  if (cppGenerator._adcUsed) {
+    const adc = buildAdc(cppGenerator._adcBits);
+    sketch += adc.globals;
+    sketch += adc.helpers;
+  }
+
   // ── Ultrasonic helpers ──
   if (usNames.size > 0) {
     for (const inst of cppGenerator._usInstances) {
@@ -1092,6 +1102,11 @@ export function generateArduinoCode(workspace) {
   // ese pinMode gana, que es el orden en que corre el sketch.
   if (declaradas.length > 0) {
     setupBody = '  _salidasIniciar();\n' + setupBody;
+  }
+
+  // ── LM35: fijar la resolución del ADC antes de la primera lectura ──
+  if (cppGenerator._adcUsed) {
+    setupBody = '  _adcIniciar();\n' + setupBody;
   }
 
   // ── WebSocket con puerto propio: arrancar su servidor ──

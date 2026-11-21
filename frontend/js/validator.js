@@ -197,6 +197,19 @@ function validateWorkspace(workspace) {
     }
   }
 
+  // ═══ R5b: cada_ms va dentro del loop ═════════
+  // Fuera del loop corre una vez y no repite: el temporizador es estático.
+  for (const block of findAllBlocksOfType(workspace, 'cada_ms')) {
+    if (!isInsideBlockType(workspace, block, 'arduino_loop')) {
+      warnings.push({
+        type: 'cada_fuera_loop',
+        severity: 'warning',
+        message: t('val_cada_fuera_loop'),
+        blocks: [block]
+      });
+    }
+  }
+
   // ═══ R6: Servo no declarado + attach fuera de setup ═══
   const servoNames = new Set();
   const servoCreateBlocks = [
@@ -913,6 +926,8 @@ const BLOCK_LABEL_KEYS = {
   'dht_create': 'blk_dht_create',
   'dht_temp': 'blk_dht_temp',
   'dht_humidity': 'blk_dht_humidity',
+  'lm35_temp': 'blk_lm35_temp',
+  'adc_resolucion': 'blk_adc_resolucion',
   'ultrasonic_create': 'blk_ultrasonic_create',
   'ultrasonic_read': 'blk_ultrasonic_read',
   'hw201_detecta': 'blk_hw201_detecta',

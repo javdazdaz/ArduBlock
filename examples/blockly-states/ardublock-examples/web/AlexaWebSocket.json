@@ -1,0 +1,260 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "arduino_setup",
+        "id": "b1",
+        "x": 20,
+        "y": 20,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "serial_begin",
+              "id": "b2",
+              "fields": {
+                "BAUD": "115200"
+              },
+              "next": {
+                "block": {
+                  "type": "wifi_access_point",
+                  "id": "b3",
+                  "fields": {
+                    "SSID": "MiArduino",
+                    "PASS": "12345678"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "serial_println",
+                      "id": "b4",
+                      "inputs": {
+                        "TEXT": {
+                          "block": {
+                            "type": "wifi_ip",
+                            "id": "b5"
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "webserver_begin",
+                          "id": "b6",
+                          "fields": {
+                            "PORT": 80
+                          },
+                          "next": {
+                            "block": {
+                              "type": "webserver_serve_file",
+                              "id": "b7",
+                              "fields": {
+                                "FILE": "alexa.html"
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "websocket_begin",
+                                  "id": "b8",
+                                  "fields": {
+                                    "PORT": 80
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "adc_resolucion",
+                                      "id": "b9",
+                                      "fields": {
+                                        "BITS": "14"
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "dht_create",
+                                          "id": "b10",
+                                          "fields": {
+                                            "NAME": "dht",
+                                            "PIN": 2,
+                                            "TYPE": "DHT11"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "salida_declarar",
+                                              "id": "b11",
+                                              "fields": {
+                                                "NAME": "luz1",
+                                                "PIN": "4",
+                                                "ACTIVO": "HIGH"
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "salida_declarar",
+                                                  "id": "b12",
+                                                  "fields": {
+                                                    "NAME": "luz2",
+                                                    "PIN": "5",
+                                                    "ACTIVO": "HIGH"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "arduino_loop",
+        "id": "b13",
+        "x": 20,
+        "y": 620,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "cada_ms",
+              "id": "b14",
+              "fields": {
+                "MS": 2000
+              },
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "websocket_send",
+                    "id": "b15",
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text_join",
+                          "id": "b16",
+                          "extraState": {
+                            "itemCount": 6
+                          },
+                          "inputs": {
+                            "ADD0": {
+                              "block": {
+                                "type": "text",
+                                "id": "b17",
+                                "fields": {
+                                  "TEXT": "t="
+                                }
+                              }
+                            },
+                            "ADD1": {
+                              "block": {
+                                "type": "lm35_temp",
+                                "id": "b18",
+                                "fields": {
+                                  "PIN": "0"
+                                }
+                              }
+                            },
+                            "ADD2": {
+                              "block": {
+                                "type": "text",
+                                "id": "b19",
+                                "fields": {
+                                  "TEXT": ";d="
+                                }
+                              }
+                            },
+                            "ADD3": {
+                              "block": {
+                                "type": "dht_temp",
+                                "id": "b20",
+                                "fields": {
+                                  "NAME": "dht"
+                                }
+                              }
+                            },
+                            "ADD4": {
+                              "block": {
+                                "type": "text",
+                                "id": "b21",
+                                "fields": {
+                                  "TEXT": ";h="
+                                }
+                              }
+                            },
+                            "ADD5": {
+                              "block": {
+                                "type": "dht_humidity",
+                                "id": "b22",
+                                "fields": {
+                                  "NAME": "dht"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "websocket_send",
+                        "id": "b23",
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "salidas_estado_texto",
+                              "id": "b24"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "delay_ms",
+                  "id": "b25",
+                  "fields": {
+                    "MS": 10
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "websocket_on_message",
+        "id": "b26",
+        "x": 420,
+        "y": 20,
+        "inputs": {
+          "DO": {
+            "block": {
+              "type": "salida_atender_mensaje",
+              "id": "b27",
+              "next": {
+                "block": {
+                  "type": "websocket_send",
+                  "id": "b28",
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "salidas_estado_texto",
+                        "id": "b29"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

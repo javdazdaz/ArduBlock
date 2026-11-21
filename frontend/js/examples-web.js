@@ -9,6 +9,7 @@
 
 import _LucesWebSocket from '../../examples/blockly-states/ardublock-examples/web/LucesWebSocket.json';
 import _SensorLlamaWebSocket from '../../examples/blockly-states/ardublock-examples/web/SensorLlamaWebSocket.json';
+import _AlexaWebSocket from '../../examples/blockly-states/ardublock-examples/web/AlexaWebSocket.json';
 
 /**
  * Pide una página del panel de sitios web y la devuelve como tab.
@@ -59,6 +60,22 @@ export const webExamples = [
     },
     state: _SensorLlamaWebSocket,
     recursoHtml: 'sensor-llama.html',
+    board: 'arduino:renesas_uno:unor4wifi',
+  },
+  {
+    name: 'AlexaWebSocket',
+    source: 'ardublock-examples',
+    category: 'web',
+    description: {
+      es: 'Prototipo de asistente doméstico: una sola página con seis aplicaciones en frames, voz del navegador, LM35 y DHT11 con uPlot, y dos luces por WebSocket',
+      en: 'Home assistant prototype: one page with six apps in frames, browser voice, LM35 and DHT11 with uPlot, and two lights over WebSocket'
+    },
+    comment: {
+      es: '/*\n  AlexaWebSocket\n\n  Prototipo de asistente doméstico: la placa\n  sirve una sola página con seis aplicaciones\n  en frames (asistente por voz, sensores,\n  luces, juegos, animaciones y protocolo).\n\n  setup()   crea la red "MiArduino" (clave\n            12345678), sirve alexa.html en el\n            puerto 80, abre el WebSocket en ese\n            mismo puerto, fija el ADC en 14 bits,\n            crea el DHT11 en el pin 2 y declara\n            luz1 en el pin 4 y luz2 en el 5.\n  loop()    cada 2 s publica LM35, temperatura\n            y humedad del DHT11; un mensaje\n            "luz1=1" cambia la salida y responde\n            con el estado de las dos luces.\n\n  Conéctese a la red MiArduino y abra\n  http://192.168.4.1 desde el teléfono.\n  El micrófono del navegador exige localhost\n  o HTTPS; el resto de la página funciona sin\n  él. Atiende un navegador por vez.\n\n  ArduBlock — 2026\n*/',
+      en: '/*\n  AlexaWebSocket\n\n  Home assistant prototype: the board serves\n  one page with six apps in frames (voice\n  assistant, sensors, lights, games,\n  animations and protocol).\n\n  setup()   starts the "MiArduino" network\n            (password 12345678), serves alexa.html\n            on port 80, opens the WebSocket on that\n            same port, sets the ADC to 14 bits,\n            creates the DHT11 on pin 2 and declares\n            luz1 on pin 4 and luz2 on pin 5.\n  loop()    every 2 s publishes LM35, DHT11\n            temperature and humidity; a message\n            "luz1=1" changes the output and replies\n            with the state of both lights.\n\n  Join the MiArduino network and open\n  http://192.168.4.1 from a phone. Browser\n  speech input needs localhost or HTTPS; the\n  rest of the page works without it. It serves\n  one browser at a time.\n\n  ArduBlock — 2026\n*/'
+    },
+    state: _AlexaWebSocket,
+    recursoHtml: 'alexa.html',
     board: 'arduino:renesas_uno:unor4wifi',
   },
 ];
