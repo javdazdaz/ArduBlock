@@ -605,6 +605,10 @@ if (boardSelector) {
       console.warn('[ArduBlock] board/install:', e);
     }
     }
+
+    // El sketch y los avisos dependen de la placa: sin esta llamada el panel
+    // sigue mostrando el código y los pines de la placa anterior.
+    updateCode();
   });
 }
 
