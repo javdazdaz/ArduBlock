@@ -783,6 +783,12 @@ function validateWorkspace(workspace) {
   const R4_MATRIX_BLOCKS = [
     'matrix_init', 'matrix_show_icon', 'matrix_play_animation', 'matrix_clear', 'matrix_sequence_done'
   ];
+  // El DAC está en A0 del R4 y analogWave.h viene en el core renesas_uno; el
+  // módulo DFPlayer comparte el pin set de SoftwareSerial de esa placa.
+  const R4_AUDIO_BLOCKS = [
+    'dac_tone', 'dac_silencio',
+    'dfplayer_create', 'dfplayer_play', 'dfplayer_volume', 'dfplayer_stop'
+  ];
 
   const isR4Wifi = fqbn === 'arduino:renesas_uno:unor4wifi';
   const isR4 = fqbn.startsWith('arduino:renesas_uno');
@@ -797,6 +803,11 @@ function validateWorkspace(workspace) {
   }
   if (!isR4) {
     for (const bt of R4_MATRIX_BLOCKS) {
+      for (const block of findAllBlocksOfType(workspace, bt)) {
+        r4Mismatch.push({ block, required: 'Arduino Uno R4' });
+      }
+    }
+    for (const bt of R4_AUDIO_BLOCKS) {
       for (const block of findAllBlocksOfType(workspace, bt)) {
         r4Mismatch.push({ block, required: 'Arduino Uno R4' });
       }
@@ -909,6 +920,12 @@ const BLOCK_LABEL_KEYS = {
   'tone_output': 'blk_tone_output',
   'tone_duration': 'blk_tone_duration',
   'no_tone_output': 'blk_no_tone_output',
+  'dac_tone': 'blk_dac_tone',
+  'dac_silencio': 'blk_dac_silencio',
+  'dfplayer_create': 'blk_dfplayer_create',
+  'dfplayer_play': 'blk_dfplayer_play',
+  'dfplayer_volume': 'blk_dfplayer_volume',
+  'dfplayer_stop': 'blk_dfplayer_stop',
   'map_value': 'blk_map_value',
   'pulse_in': 'blk_pulse_in',
   'attach_interrupt': 'blk_attach_interrupt',

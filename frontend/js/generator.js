@@ -60,6 +60,7 @@ import { registerGenerators as regText } from './blocks/text.js';
 import { registerGenerators as regWifi, buildWebServer } from './blocks/wifi.js';
 import { registerGenerators as regWebsocket, buildWebSocket } from './blocks/websocket.js';
 import { registerGenerators as regSalidas, buildSalidas } from './blocks/salidas.js';
+import { registerGenerators as regAudio, buildAudio } from './blocks/audio.js';
 
 regEstructura(cppGenerator);
 regDigital(cppGenerator);
@@ -84,6 +85,7 @@ regOled(cppGenerator);
 regWifi(cppGenerator);
 regWebsocket(cppGenerator);
 regSalidas(cppGenerator);
+regAudio(cppGenerator);
 
 // ═══ Alias de nombres anteriores al split basic/advanced ═══
 // tone_output, tone_duration, no_tone_output, pulse_in y attach_interrupt
@@ -549,6 +551,9 @@ export function generateArduinoCode(workspace) {
   cppGenerator._adcUsed = false;
   cppGenerator._adcBits = 10;
   cppGenerator._cadaN = 0;
+  cppGenerator._dfUsed = false;
+  cppGenerator._dfPins = null;
+  cppGenerator._dacUsed = false;
 
   // ── Sensor ultrasónico: registrar las instancias antes de recorrer los
   // bloques. El helper lo pide el bloque de lectura, que puede estar en el
@@ -640,6 +645,24 @@ export function generateArduinoCode(workspace) {
     }
   }
 
+  // ── Sonido del R4: DFPlayer y DAC ──
+  // Los pines del enlace serie salen del bloque de creación; dos bloques
+  // de creación producen un solo objeto y gana el primero.
+  for (const b of allBlocks) {
+    if (b.type.startsWith('dfplayer_')) {
+      cppGenerator._dfUsed = true;
+      if (b.type === 'dfplayer_create' && !cppGenerator._dfPins) {
+        cppGenerator._dfPins = {
+          rx: b.getFieldValue('RX') || '2',
+          tx: b.getFieldValue('TX') || '11'
+        };
+      }
+    }
+    if (b.type === 'dac_tone' || b.type === 'dac_silencio') {
+      cppGenerator._dacUsed = true;
+    }
+  }
+
   // ── Salidas nombradas: recolectar las declaraciones ──
   // La tabla sale en el orden del workspace; un nombre repetido conserva la
   // primera declaración, que es la que el validador señala como duplicada.
@@ -696,6 +719,23 @@ export function generateArduinoCode(workspace) {
       sketch += '#include "' + file + '"\n';
     }
     sketch += '\n';
+  }
+
+  // ── Sonido del R4: DAC en A0 y DFPlayer Mini ──
+  // Aquí solo los encabezados. Las instancias y sus funciones van más abajo:
+  // una función definida antes de un #include posterior deja los prototipos
+  // que arma Arduino sin el tipo que usan (WiFiClient).
+  const audio = (cppGenerator._dfUsed || cppGenerator._dacUsed)
+    ? buildAudio({
+      dfplayer: cppGenerator._dfUsed,
+      dac: cppGenerator._dacUsed,
+      pines: cppGenerator._dfPins
+    })
+    : null;
+  if (audio) {
+    for (const inc of audio.includes) {
+      sketch += '#include <' + inc + '>' + '\n';
+    }
   }
 
   // ── OLED SSD1315 (I2C crudo, sin librerías gráficas) ──
@@ -995,6 +1035,12 @@ export function generateArduinoCode(workspace) {
     wsLoop = ws.loop;
   }
 
+  // ── Sonido del R4: instancias, enlace serie y funciones ──
+  if (audio) {
+    sketch += audio.globals;
+    sketch += audio.helpers;
+  }
+
   // ── Salidas nombradas: tabla + funciones de estado ──
   if (cppGenerator._salidasUsed) {
     const sal = buildSalidas(declaradas, {
@@ -1115,6 +1161,11 @@ export function generateArduinoCode(workspace) {
   // ── LM35: fijar la resolución del ADC antes de la primera lectura ──
   if (cppGenerator._adcUsed) {
     setupBody = '  _adcIniciar();\n' + setupBody;
+  }
+
+  // ── Sonido: abrir el enlace del DFPlayer y dejar el DAC en cero ──
+  if (cppGenerator._dfUsed || cppGenerator._dacUsed) {
+    setupBody = '  _audioIniciar();\n' + setupBody;
   }
 
   // ── WebSocket con puerto propio: arrancar su servidor ──
