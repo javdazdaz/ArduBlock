@@ -206,8 +206,9 @@ function hw201Pin(block) {
   if (!cppGenerator._hw201Pins.includes(pin)) cppGenerator._hw201Pins.push(pin);
   return pin;
 }
+// El nivel se escribe como valor lógico: TRUE o FALSE, no HIGH ni LOW.
 function hw201Nivel(block) {
-  return block.getFieldValue('POLARIDAD') || 'LOW';
+  return (block.getFieldValue('POLARIDAD') || 'LOW') === 'HIGH' ? 'true' : 'false';
 }
 cppGenerator.forBlock['hw201_detecta'] = function(block) {
   return ['digitalRead(' + hw201Pin(block) + ') == ' + hw201Nivel(block), ORDEN_IGUALDAD];

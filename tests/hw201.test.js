@@ -6,8 +6,9 @@ import '../frontend/js/blocks.js';
 import { cppGenerator, generateArduinoCode } from '../frontend/js/generator.js';
 
 /**
- * Bloques del sensor de obstáculos HW-201: un tipo por caso, pin por entrada y
- * polaridad elegible. El pinMode lo inyecta el generador, no el bloque.
+ * Bloques del sensor digital (HW-201, KY-026): un tipo por caso, pin por
+ * entrada y nivel elegible. La comparación se escribe con valores lógicos,
+ * TRUE y FALSE, no con HIGH ni LOW. El pinMode lo inyecta el generador.
  */
 
 function crear(ws, type, { pin, polaridad } = {}) {
@@ -33,12 +34,12 @@ function sketchConSentencia(type, opciones) {
   }
 }
 
-describe('bloques HW-201', () => {
+describe('bloques de sensor digital', () => {
   it('detecta compara contra el nivel de detección', () => {
     const ws = new Blockly.Workspace();
     const [code] = cppGenerator.blockToCode(crear(ws, 'hw201_detecta', { pin: 5 }));
     ws.dispose();
-    expect(code).toBe('digitalRead(5) == LOW');
+    expect(code).toBe('digitalRead(5) == false');
   });
 
   it('libre niega el nivel de detección', () => {
@@ -47,25 +48,25 @@ describe('bloques HW-201', () => {
       crear(ws, 'hw201_libre', { pin: 5, polaridad: 'HIGH' })
     );
     ws.dispose();
-    expect(code).toBe('digitalRead(5) != HIGH');
+    expect(code).toBe('digitalRead(5) != true');
   });
 
   it('sin número conectado el pin por defecto es 2', () => {
     const ws = new Blockly.Workspace();
     const [code] = cppGenerator.blockToCode(crear(ws, 'hw201_detecta'));
     ws.dispose();
-    expect(code).toBe('digitalRead(2) == LOW');
+    expect(code).toBe('digitalRead(2) == false');
   });
 
   it('esperar detección emite el bucle con la espera de 10 ms', () => {
     const sketch = sketchConSentencia('hw201_esperar_detecta', { pin: 7 });
-    expect(sketch).toContain('while (digitalRead(7) != LOW) {');
+    expect(sketch).toContain('while (digitalRead(7) != false) {');
     expect(sketch).toContain('delay(10);');
   });
 
   it('esperar paso libre usa el nivel elegido', () => {
     const sketch = sketchConSentencia('hw201_esperar_libre', { pin: 7, polaridad: 'HIGH' });
-    expect(sketch).toContain('while (digitalRead(7) == HIGH) {');
+    expect(sketch).toContain('while (digitalRead(7) == true) {');
   });
 
   it('el pinMode de cada pin usado va dentro de setup', () => {
@@ -87,6 +88,27 @@ describe('bloques HW-201', () => {
       a.nextConnection.connect(b.previousConnection);
       const sketch = generateArduinoCode(ws);
       expect(sketch.match(/pinMode\(9, INPUT\);/g)).toHaveLength(1);
+    } finally {
+      ws.dispose();
+    }
+  });
+
+  it('no repite el pinMode cuando el alumno ya configuró ese pin', () => {
+    const ws = new Blockly.Workspace();
+    try {
+      const setup = ws.newBlock('arduino_setup');
+      const pinMode = ws.newBlock('pin_mode_basic');
+      pinMode.setFieldValue('9', 'PIN');
+      pinMode.setFieldValue('INPUT_PULLUP', 'MODE');
+      setup.getInput('BODY').connection.connect(pinMode.previousConnection);
+
+      const loop = ws.newBlock('arduino_loop');
+      const sensor = crear(ws, 'hw201_esperar_detecta', { pin: 9 });
+      loop.getInput('BODY').connection.connect(sensor.previousConnection);
+
+      const sketch = generateArduinoCode(ws);
+      expect(sketch.match(/pinMode\(9,/g)).toHaveLength(1);
+      expect(sketch).toContain('pinMode(9, INPUT_PULLUP);');
     } finally {
       ws.dispose();
     }
@@ -126,7 +148,7 @@ function tiposDelToolbox(level) {
   return tipos;
 }
 
-describe('toolbox: los bloques HW-201 son de nivel 3', () => {
+describe('toolbox: los bloques de sensor digital son de nivel 3', () => {
   it('aparecen en nivel 3 y no en el 2', () => {
     const tres = tiposDelToolbox(3);
     const dos = tiposDelToolbox(2);
