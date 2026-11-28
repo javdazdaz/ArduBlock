@@ -196,13 +196,18 @@ ${cuerpo}}
 }
 
 export function registerGenerators(cppGenerator) {
+// Un field_number devuelve un número, no texto: `valor || '20'` convierte el
+// volumen 0 en 20. El respaldo va solo cuando el campo no trae valor.
+function valorOCampo(valor, respaldo) {
+  return (valor === null || valor === undefined || valor === '') ? respaldo : valor;
+}
 // ── dac_tone ──────────────────────────────────
 cppGenerator.forBlock['dac_tone'] = function(block) {
-  const hz = block.getFieldValue('FREQ') || '440';
+  const hz = valorOCampo(block.getFieldValue('FREQ'), '440');
   return '_dacTono(' + hz + ');\n';
 };
 // ── dac_silencio ──────────────────────────────
-cppGenerator.forBlock['dac_silencio'] = function(block) {
+cppGenerator.forBlock['dac_silencio'] = function(_block) {
   return '_dacSilencio();\n';
 };
 // ── dfplayer_create ───────────────────────────
@@ -211,24 +216,24 @@ cppGenerator.forBlock['dfplayer_create'] = function(block) {
   cppGenerator._dfUsed = true;
   if (!cppGenerator._dfPins) {
     cppGenerator._dfPins = {
-      rx: block.getFieldValue('RX') || '2',
-      tx: block.getFieldValue('TX') || '11'
+      rx: valorOCampo(block.getFieldValue('RX'), '2'),
+      tx: valorOCampo(block.getFieldValue('TX'), '11')
     };
   }
   return '';
 };
 // ── dfplayer_play ─────────────────────────────
 cppGenerator.forBlock['dfplayer_play'] = function(block) {
-  const pista = block.getFieldValue('TRACK') || '1';
+  const pista = valorOCampo(block.getFieldValue('TRACK'), '1');
   return '_dfPista(' + pista + ');\n';
 };
 // ── dfplayer_volume ───────────────────────────
 cppGenerator.forBlock['dfplayer_volume'] = function(block) {
-  const volumen = block.getFieldValue('VOLUME') || '20';
+  const volumen = valorOCampo(block.getFieldValue('VOLUME'), '20');
   return '_dfFijarVolumen(' + volumen + ');\n';
 };
 // ── dfplayer_stop ─────────────────────────────
-cppGenerator.forBlock['dfplayer_stop'] = function(block) {
+cppGenerator.forBlock['dfplayer_stop'] = function(_block) {
   return '_dfParar();\n';
 };
 }

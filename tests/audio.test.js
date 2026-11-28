@@ -89,6 +89,19 @@ describe('sonido del R4: DFPlayer y DAC', () => {
     expect(sketch).toContain('_dfSerial.begin(9600);');
   });
 
+  it('el volumen cero se emite como cero, no como el valor por defecto', () => {
+    const { ws, loop } = workspace();
+    const volumen = ws.newBlock('dfplayer_volume');
+    volumen.setFieldValue('0', 'VOLUME');
+    colgar(loop, volumen);
+
+    const sketch = generateArduinoCode(ws);
+    ws.dispose();
+
+    expect(sketch).toContain('_dfFijarVolumen(0);');
+    expect(sketch).not.toContain('_dfFijarVolumen(20);');
+  });
+
   it('la categoría aparece solo con placa R4', () => {
     const nombres = (fqbn) => buildToolboxForBoard(fqbn, 3).contents
       .map(c => c.name)
