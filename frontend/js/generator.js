@@ -1090,8 +1090,16 @@ export function generateArduinoCode(workspace) {
   // ── Sensor de obstáculos HW-201: configurar sus pines como entrada ──
   // El bloque puede vivir dentro del loop; el pinMode va en setup.
   if (cppGenerator._hw201Pins.length > 0) {
+    // Un pin_mode_basic del alumno ya configura el pin, con su modo y en el
+    // orden que eligió: inyectar otro pinMode antes solo agrega ruido.
+    const configurados = new Set(
+      workspace.getAllBlocks(false)
+        .filter(b => b.type === 'pin_mode_basic')
+        .map(b => String(b.getFieldValue('PIN')))
+    );
     let init = '';
     for (const pin of [...new Set(cppGenerator._hw201Pins)]) {
+      if (configurados.has(String(pin))) continue;
       init += '  pinMode(' + pin + ', INPUT);\n';
     }
     setupBody = init + setupBody;

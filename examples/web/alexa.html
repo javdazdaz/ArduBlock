@@ -53,7 +53,9 @@ category: WebSocket
   .app{display:grid;gap:14px;font-size:.9rem}
   h1{font-size:1.15rem;margin:0}
   .sub{color:var(--tenue);font-size:.78rem;margin:0}
-  .tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .tarjeta.alerta{border-color:var(--fuego)}
+  .tarjeta.alerta strong{color:var(--fuego)}
   .tarjeta{background:var(--card);border:1px solid var(--borde);border-radius:12px;padding:12px}
   .tarjeta span{display:block;font-size:.68rem;color:var(--tenue);text-transform:uppercase;letter-spacing:.5px}
   .tarjeta strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
@@ -78,6 +80,7 @@ category: WebSocket
     <div class="tarjeta"><span>LM35</span><strong id="v-lm">—</strong><small>°C</small></div>
     <div class="tarjeta"><span>DHT11</span><strong id="v-dt">—</strong><small>°C</small></div>
     <div class="tarjeta"><span>Humedad</span><strong id="v-dh">—</strong><small>%</small></div>
+    <div class="tarjeta" id="t-llama"><span>Llama</span><strong id="v-llama">—</strong></div>
   </div>
   <div class="voz">
     <button class="mic" id="micro" aria-pressed="false">Hablar</button>
@@ -95,6 +98,8 @@ category: WebSocket
   function n(v){ return v===null||v===undefined||isNaN(v) ? '—' : v.toFixed(1); }
   function pintar(d){
     $('v-lm').textContent=n(d.lm); $('v-dt').textContent=n(d.dt); $('v-dh').textContent=n(d.dh);
+    $('v-llama').textContent=d.llama?'sí':'no';
+    $('t-llama').className='tarjeta'+(d.llama?' alerta':'');
   }
   function decir(texto, clase){
     var li=document.createElement('li'); if(clase) li.className=clase;
@@ -144,6 +149,9 @@ category: WebSocket
     if(/(temperatura|grados|calor|frío|frio)/.test(f)){
       var t=d.lm!==null?d.lm:d.dt;
       return t===null?'Todavía no tengo la temperatura.':('La temperatura es de '+t.toFixed(1).replace('.',',')+' grados.');
+    }
+    if(/(llama|fuego|incendio)/.test(f)){
+      return d.llama?'Hay llama en el sensor.':'No hay llama.';
     }
     if(/(humedad|húmedo|humedo)/.test(f)){
       return d.dh===null?'Todavía no tengo la humedad.':('La humedad es de '+d.dh.toFixed(0)+' por ciento.');
@@ -455,6 +463,7 @@ category: WebSocket
     <tr><td>navegador → placa</td><td><code>luz2=0</code></td><td>Apaga la salida luz2</td></tr>
     <tr><td>placa → navegador</td><td><code>t=23.40;d=23.10;h=48.00</code></td><td>LM35, temperatura y humedad del DHT11</td></tr>
     <tr><td>placa → navegador</td><td><code>luz1=0;luz2=1</code></td><td>Estado de las dos salidas</td></tr>
+    <tr><td>placa → navegador</td><td><code>llama=1</code></td><td>Sensor digital de llama en el pin 3</td></tr>
   </table>
   <div class="registro" id="reg"></div>
 </section>
@@ -462,7 +471,7 @@ category: WebSocket
 (function(){
   var reg=document.getElementById('reg');
   parent.alCambiar(function(d){
-    var linea='t='+(d.lm===null?'null':d.lm.toFixed(2))+' d='+(d.dt===null?'null':d.dt.toFixed(2))+' h='+(d.dh===null?'null':d.dh.toFixed(2))+' luz1='+d.luz1+' luz2='+d.luz2;
+    var linea='t='+(d.lm===null?'null':d.lm.toFixed(2))+' d='+(d.dt===null?'null':d.dt.toFixed(2))+' h='+(d.dh===null?'null':d.dh.toFixed(2))+' llama='+d.llama+' luz1='+d.luz1+' luz2='+d.luz2;
     var div=document.createElement('div'); div.textContent=linea;
     if(!reg.firstChild || reg.firstChild.textContent!==linea) reg.insertBefore(div, reg.firstChild);
     while(reg.childNodes.length>40) reg.removeChild(reg.lastChild);
@@ -491,7 +500,7 @@ var uPlot=function(){"use strict";const l="u-off",e="u-label",t="width",n="heigh
     {id:'animaciones', nombre:'Animaciones', detalle:'CSS y canvas'},
     {id:'protocolo', nombre:'Protocolo', detalle:'mensajes'}
   ];
-  var datos={lm:null,dt:null,dh:null,luz1:0,luz2:0,conectado:false,hist:[]};
+  var datos={lm:null,dt:null,dh:null,llama:0,luz1:0,luz2:0,conectado:false,hist:[]};
   var oyentes=[];
   var vista=document.getElementById('vista');
   var nav=document.getElementById('nav');
@@ -515,7 +524,7 @@ var uPlot=function(){"use strict";const l="u-off",e="u-label",t="width",n="heigh
       if(k==='t'){ datos.lm=v; cambio=true; }
       else if(k==='d'){ datos.dt=v; cambio=true; }
       else if(k==='h'){ datos.dh=v; cambio=true; }
-      else if(k==='luz1'||k==='luz2'){ datos[k]=v; cambio=true; }
+      else if(k==='luz1'||k==='luz2'||k==='llama'){ datos[k]=v; cambio=true; }
     });
     if(!cambio) return;
     if(txt.indexOf('t=')>=0 || txt.indexOf('d=')>=0 || txt.indexOf('h=')>=0){

@@ -96,27 +96,18 @@
               "inputs": {
                 "IF0": {
                   "block": {
-                    "type": "logic_compare",
-                    "id": "ll12",
+                    "type": "hw201_detecta",
+                    "id": "sensor_llama_1",
                     "fields": {
-                      "OP": "EQ"
+                      "POLARIDAD": "LOW"
                     },
                     "inputs": {
-                      "A": {
-                        "block": {
-                          "type": "digital_read_basic",
-                          "id": "ll13",
-                          "fields": {
-                            "PIN": "2"
-                          }
-                        }
-                      },
-                      "B": {
+                      "PIN": {
                         "block": {
                           "type": "math_number",
-                          "id": "ll14",
+                          "id": "pin_llama_2",
                           "fields": {
-                            "NUM": 1
+                            "NUM": 2
                           }
                         }
                       }
@@ -133,7 +124,7 @@
                           "type": "text",
                           "id": "ll16",
                           "fields": {
-                            "TEXT": "llama=0"
+                            "TEXT": "llama=1"
                           }
                         }
                       }
@@ -150,7 +141,7 @@
                           "type": "text",
                           "id": "ll18",
                           "fields": {
-                            "TEXT": "llama=1"
+                            "TEXT": "llama=0"
                           }
                         }
                       }
