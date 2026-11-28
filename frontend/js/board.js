@@ -19,20 +19,22 @@ const BOARDS = {
   },
   'arduino:renesas_uno:minima': {
     name: 'Arduino Uno R4 Minima',
-    digitalPins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    // A0 a A5 son los pines 14 a 19 del core y sirven como digitales.
+    digitalPins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
     analogPins: [0, 1, 2, 3, 4, 5],
     pwmPins: [3, 5, 6, 9, 10, 11],
-    maxDigital: 13,
+    maxDigital: 19,
     maxAnalog: 5,
     cores: ['arduino:renesas_uno'],
     libs: []
   },
   'arduino:renesas_uno:unor4wifi': {
     name: 'Arduino Uno R4 WiFi',
-    digitalPins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    // A0 a A5 son los pines 14 a 19 del core y sirven como digitales.
+    digitalPins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
     analogPins: [0, 1, 2, 3, 4, 5],
     pwmPins: [3, 5, 6, 9, 10, 11],
-    maxDigital: 13,
+    maxDigital: 19,
     maxAnalog: 5,
     cores: ['arduino:renesas_uno'],
     libs: []  // WiFiS3 viene incluida en el core renesas_uno

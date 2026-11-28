@@ -17,53 +17,81 @@
               },
               "next": {
                 "block": {
-                  "type": "stepper_speed",
+                  "type": "stepper_create",
                   "id": "b3",
                   "fields": {
                     "NAME": "pasoIzq",
-                    "RPM": 12
+                    "STEPS": 2048,
+                    "P1": 8,
+                    "P2": 9,
+                    "P3": 10,
+                    "P4": 11
                   },
                   "next": {
                     "block": {
-                      "type": "stepper_speed",
+                      "type": "stepper_create",
                       "id": "b4",
                       "fields": {
                         "NAME": "pasoDer",
-                        "RPM": 12
+                        "STEPS": 2048,
+                        "P1": 4,
+                        "P2": 5,
+                        "P3": 6,
+                        "P4": 7
                       },
                       "next": {
                         "block": {
-                          "type": "ultrasonic_create",
+                          "type": "stepper_speed",
                           "id": "b5",
                           "fields": {
-                            "NAME": "us",
-                            "TRIG": 15,
-                            "ECHO": 14
+                            "NAME": "pasoIzq",
+                            "RPM": 12
                           },
                           "next": {
                             "block": {
-                              "type": "variable_set",
+                              "type": "stepper_speed",
                               "id": "b6",
                               "fields": {
-                                "NAME": "lado"
-                              },
-                              "inputs": {
-                                "VALUE": {
-                                  "block": {
-                                    "type": "math_number",
-                                    "id": "b7",
-                                    "fields": {
-                                      "NUM": 1
-                                    }
-                                  }
-                                }
+                                "NAME": "pasoDer",
+                                "RPM": 12
                               },
                               "next": {
                                 "block": {
-                                  "type": "delay_ms",
-                                  "id": "b8",
+                                  "type": "ultrasonic_create",
+                                  "id": "b7",
                                   "fields": {
-                                    "MS": 500
+                                    "NAME": "us",
+                                    "TRIG": 15,
+                                    "ECHO": 14
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "variable_set",
+                                      "id": "b8",
+                                      "fields": {
+                                        "NAME": "lado"
+                                      },
+                                      "inputs": {
+                                        "VALUE": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "b9",
+                                            "fields": {
+                                              "NUM": 1
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "delay_ms",
+                                          "id": "b10",
+                                          "fields": {
+                                            "MS": 500
+                                          }
+                                        }
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -81,14 +109,14 @@
       },
       {
         "type": "arduino_loop",
-        "id": "b9",
+        "id": "b11",
         "x": 20,
         "y": 460,
         "inputs": {
           "BODY": {
             "block": {
               "type": "variable_set",
-              "id": "b10",
+              "id": "b12",
               "fields": {
                 "NAME": "dist"
               },
@@ -96,7 +124,7 @@
                 "VALUE": {
                   "block": {
                     "type": "ultrasonic_read",
-                    "id": "b11",
+                    "id": "b13",
                     "fields": {
                       "NAME": "us"
                     }
@@ -106,12 +134,12 @@
               "next": {
                 "block": {
                   "type": "serial_println",
-                  "id": "b12",
+                  "id": "b14",
                   "inputs": {
                     "TEXT": {
                       "block": {
                         "type": "variable_get",
-                        "id": "b13",
+                        "id": "b15",
                         "fields": {
                           "NAME": "dist"
                         }
@@ -121,7 +149,7 @@
                   "next": {
                     "block": {
                       "type": "controls_if",
-                      "id": "b14",
+                      "id": "b16",
                       "extraState": {
                         "hasElse": true
                       },
@@ -129,7 +157,7 @@
                         "IF0": {
                           "block": {
                             "type": "logic_compare",
-                            "id": "b15",
+                            "id": "b17",
                             "fields": {
                               "OP": "LT"
                             },
@@ -137,7 +165,7 @@
                               "A": {
                                 "block": {
                                   "type": "variable_get",
-                                  "id": "b16",
+                                  "id": "b18",
                                   "fields": {
                                     "NAME": "dist"
                                   }
@@ -146,7 +174,7 @@
                               "B": {
                                 "block": {
                                   "type": "math_number",
-                                  "id": "b17",
+                                  "id": "b19",
                                   "fields": {
                                     "NUM": 20
                                   }
@@ -158,7 +186,7 @@
                         "DO0": {
                           "block": {
                             "type": "controls_if",
-                            "id": "b18",
+                            "id": "b20",
                             "extraState": {
                               "hasElse": true
                             },
@@ -166,7 +194,7 @@
                               "IF0": {
                                 "block": {
                                   "type": "logic_compare",
-                                  "id": "b19",
+                                  "id": "b21",
                                   "fields": {
                                     "OP": "EQ"
                                   },
@@ -174,7 +202,7 @@
                                     "A": {
                                       "block": {
                                         "type": "variable_get",
-                                        "id": "b20",
+                                        "id": "b22",
                                         "fields": {
                                           "NAME": "lado"
                                         }
@@ -183,7 +211,7 @@
                                     "B": {
                                       "block": {
                                         "type": "math_number",
-                                        "id": "b21",
+                                        "id": "b23",
                                         "fields": {
                                           "NUM": 1
                                         }
@@ -195,7 +223,7 @@
                               "DO0": {
                                 "block": {
                                   "type": "stepper_step",
-                                  "id": "b22",
+                                  "id": "b24",
                                   "fields": {
                                     "NAME": "pasoIzq",
                                     "COUNT": 500
@@ -203,7 +231,7 @@
                                   "next": {
                                     "block": {
                                       "type": "stepper_step",
-                                      "id": "b23",
+                                      "id": "b25",
                                       "fields": {
                                         "NAME": "pasoDer",
                                         "COUNT": 500
@@ -211,7 +239,7 @@
                                       "next": {
                                         "block": {
                                           "type": "delay_ms",
-                                          "id": "b24",
+                                          "id": "b26",
                                           "fields": {
                                             "MS": 200
                                           }
@@ -224,7 +252,7 @@
                               "ELSE": {
                                 "block": {
                                   "type": "stepper_step",
-                                  "id": "b25",
+                                  "id": "b27",
                                   "fields": {
                                     "NAME": "pasoIzq",
                                     "COUNT": -500
@@ -232,7 +260,7 @@
                                   "next": {
                                     "block": {
                                       "type": "stepper_step",
-                                      "id": "b26",
+                                      "id": "b28",
                                       "fields": {
                                         "NAME": "pasoDer",
                                         "COUNT": -500
@@ -240,7 +268,7 @@
                                       "next": {
                                         "block": {
                                           "type": "delay_ms",
-                                          "id": "b27",
+                                          "id": "b29",
                                           "fields": {
                                             "MS": 200
                                           }
@@ -254,7 +282,7 @@
                             "next": {
                               "block": {
                                 "type": "variable_set",
-                                "id": "b28",
+                                "id": "b30",
                                 "fields": {
                                   "NAME": "lado"
                                 },
@@ -262,7 +290,7 @@
                                   "VALUE": {
                                     "block": {
                                       "type": "math_arithmetic",
-                                      "id": "b29",
+                                      "id": "b31",
                                       "fields": {
                                         "OP": "MINUS"
                                       },
@@ -270,7 +298,7 @@
                                         "A": {
                                           "block": {
                                             "type": "math_number",
-                                            "id": "b30",
+                                            "id": "b32",
                                             "fields": {
                                               "NUM": 0
                                             }
@@ -279,7 +307,7 @@
                                         "B": {
                                           "block": {
                                             "type": "variable_get",
-                                            "id": "b31",
+                                            "id": "b33",
                                             "fields": {
                                               "NAME": "lado"
                                             }
@@ -296,7 +324,7 @@
                         "ELSE": {
                           "block": {
                             "type": "stepper_step",
-                            "id": "b32",
+                            "id": "b34",
                             "fields": {
                               "NAME": "pasoIzq",
                               "COUNT": 1024
@@ -304,7 +332,7 @@
                             "next": {
                               "block": {
                                 "type": "stepper_step",
-                                "id": "b33",
+                                "id": "b35",
                                 "fields": {
                                   "NAME": "pasoDer",
                                   "COUNT": -1024
@@ -320,34 +348,6 @@
               }
             }
           }
-        }
-      },
-      {
-        "type": "stepper_create",
-        "id": "b34",
-        "x": 0,
-        "y": 0,
-        "fields": {
-          "NAME": "pasoIzq",
-          "STEPS": 2048,
-          "P1": 8,
-          "P2": 9,
-          "P3": 10,
-          "P4": 11
-        }
-      },
-      {
-        "type": "stepper_create",
-        "id": "b35",
-        "x": 0,
-        "y": 0,
-        "fields": {
-          "NAME": "pasoDer",
-          "STEPS": 2048,
-          "P1": 4,
-          "P2": 5,
-          "P3": 6,
-          "P4": 7
         }
       },
       {

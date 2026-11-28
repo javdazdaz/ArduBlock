@@ -101,19 +101,21 @@ function leerSensor(ws, nombre) {
 }
 
 function pasoAPaso(ws) {
-  campo(ws, 'stepper_create', { NAME: 'pasoIzq', STEPS: 2048, P1: 8, P2: 9, P3: 10, P4: 11 });
-  campo(ws, 'stepper_create', { NAME: 'pasoDer', STEPS: 2048, P1: 4, P2: 5, P3: 6, P4: 7 });
+  // Los create se encadenan al setup: tienen conexiones y el validador exige
+  // esa ubicación. La declaración global la emite igual el generador.
   return [
+    campo(ws, 'stepper_create', { NAME: 'pasoIzq', STEPS: 2048, P1: 8, P2: 9, P3: 10, P4: 11 }),
+    campo(ws, 'stepper_create', { NAME: 'pasoDer', STEPS: 2048, P1: 4, P2: 5, P3: 6, P4: 7 }),
     campo(ws, 'stepper_speed', { NAME: 'pasoIzq', RPM: 12 }),
     campo(ws, 'stepper_speed', { NAME: 'pasoDer', RPM: 12 }),
   ];
 }
 
 function servos(ws) {
-  return {
-    izq: campo(ws, 'servo_create', { NAME: 'servoIzq', PIN: 9 }),
-    der: campo(ws, 'servo_create', { NAME: 'servoDer', PIN: 10 }),
-  };
+  const izq = campo(ws, 'servo_create', { NAME: 'servoIzq', PIN: 9 });
+  const der = campo(ws, 'servo_create', { NAME: 'servoDer', PIN: 10 });
+  cadena(izq, [der]);
+  return { izq, der };
 }
 
 // ── maniobras con paso a paso ────────────────────────────
