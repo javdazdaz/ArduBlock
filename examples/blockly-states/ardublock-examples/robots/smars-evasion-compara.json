@@ -1,0 +1,359 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "arduino_setup",
+        "id": "b1",
+        "x": 20,
+        "y": 20,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "serial_begin",
+              "id": "b2",
+              "fields": {
+                "BAUD": "115200"
+              },
+              "next": {
+                "block": {
+                  "type": "stepper_speed",
+                  "id": "b3",
+                  "fields": {
+                    "NAME": "pasoIzq",
+                    "RPM": 12
+                  },
+                  "next": {
+                    "block": {
+                      "type": "stepper_speed",
+                      "id": "b4",
+                      "fields": {
+                        "NAME": "pasoDer",
+                        "RPM": 12
+                      },
+                      "next": {
+                        "block": {
+                          "type": "ultrasonic_create",
+                          "id": "b5",
+                          "fields": {
+                            "NAME": "usDer",
+                            "TRIG": 15,
+                            "ECHO": 14
+                          },
+                          "next": {
+                            "block": {
+                              "type": "ultrasonic_create",
+                              "id": "b6",
+                              "fields": {
+                                "NAME": "usIzq",
+                                "TRIG": 17,
+                                "ECHO": 16
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "delay_ms",
+                                  "id": "b7",
+                                  "fields": {
+                                    "MS": 500
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "arduino_loop",
+        "id": "b8",
+        "x": 20,
+        "y": 460,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "variable_set",
+              "id": "b9",
+              "fields": {
+                "NAME": "dDer"
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "ultrasonic_read",
+                    "id": "b10",
+                    "fields": {
+                      "NAME": "usDer"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variable_set",
+                  "id": "b11",
+                  "fields": {
+                    "NAME": "dIzq"
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "ultrasonic_read",
+                        "id": "b12",
+                        "fields": {
+                          "NAME": "usIzq"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "b13",
+                      "extraState": {
+                        "elseIfCount": 1,
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_operation",
+                            "id": "b14",
+                            "fields": {
+                              "OP": "AND"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "logic_compare",
+                                  "id": "b15",
+                                  "fields": {
+                                    "OP": "GTE"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variable_get",
+                                        "id": "b16",
+                                        "fields": {
+                                          "NAME": "dDer"
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "b17",
+                                        "fields": {
+                                          "NUM": 25
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "logic_compare",
+                                  "id": "b18",
+                                  "fields": {
+                                    "OP": "GTE"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variable_get",
+                                        "id": "b19",
+                                        "fields": {
+                                          "NAME": "dIzq"
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "b20",
+                                        "fields": {
+                                          "NUM": 25
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b21",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": 1024
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b22",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": -1024
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "IF1": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "b23",
+                            "fields": {
+                              "OP": "GT"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variable_get",
+                                  "id": "b24",
+                                  "fields": {
+                                    "NAME": "dDer"
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "variable_get",
+                                  "id": "b25",
+                                  "fields": {
+                                    "NAME": "dIzq"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO1": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b26",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": 500
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b27",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": 500
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b28",
+                                    "fields": {
+                                      "MS": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b29",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": -500
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b30",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": -500
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b31",
+                                    "fields": {
+                                      "MS": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "stepper_create",
+        "id": "b32",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "pasoIzq",
+          "STEPS": 2048,
+          "P1": 8,
+          "P2": 9,
+          "P3": 10,
+          "P4": 11
+        }
+      },
+      {
+        "type": "stepper_create",
+        "id": "b33",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "pasoDer",
+          "STEPS": 2048,
+          "P1": 4,
+          "P2": 5,
+          "P3": 6,
+          "P4": 7
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "b34",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "dDer",
+          "TYPE": "int"
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "b35",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "dIzq",
+          "TYPE": "int"
+        }
+      }
+    ]
+  }
+}

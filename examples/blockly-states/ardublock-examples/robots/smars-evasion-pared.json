@@ -1,0 +1,377 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "arduino_setup",
+        "id": "b1",
+        "x": 20,
+        "y": 20,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "serial_begin",
+              "id": "b2",
+              "fields": {
+                "BAUD": "115200"
+              },
+              "next": {
+                "block": {
+                  "type": "stepper_speed",
+                  "id": "b3",
+                  "fields": {
+                    "NAME": "pasoIzq",
+                    "RPM": 12
+                  },
+                  "next": {
+                    "block": {
+                      "type": "stepper_speed",
+                      "id": "b4",
+                      "fields": {
+                        "NAME": "pasoDer",
+                        "RPM": 12
+                      },
+                      "next": {
+                        "block": {
+                          "type": "ultrasonic_create",
+                          "id": "b5",
+                          "fields": {
+                            "NAME": "usFrente",
+                            "TRIG": 15,
+                            "ECHO": 14
+                          },
+                          "next": {
+                            "block": {
+                              "type": "ultrasonic_create",
+                              "id": "b6",
+                              "fields": {
+                                "NAME": "usLado",
+                                "TRIG": 17,
+                                "ECHO": 16
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "delay_ms",
+                                  "id": "b7",
+                                  "fields": {
+                                    "MS": 500
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "arduino_loop",
+        "id": "b8",
+        "x": 20,
+        "y": 460,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "variable_set",
+              "id": "b9",
+              "fields": {
+                "NAME": "frente"
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "ultrasonic_read",
+                    "id": "b10",
+                    "fields": {
+                      "NAME": "usFrente"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variable_set",
+                  "id": "b11",
+                  "fields": {
+                    "NAME": "ladoCm"
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "ultrasonic_read",
+                        "id": "b12",
+                        "fields": {
+                          "NAME": "usLado"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "b13",
+                      "extraState": {
+                        "elseIfCount": 2,
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "b14",
+                            "fields": {
+                              "OP": "LT"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variable_get",
+                                  "id": "b15",
+                                  "fields": {
+                                    "NAME": "frente"
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "b16",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b17",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": -500
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b18",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": -500
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b19",
+                                    "fields": {
+                                      "MS": 300
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "IF1": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "b20",
+                            "fields": {
+                              "OP": "GT"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variable_get",
+                                  "id": "b21",
+                                  "fields": {
+                                    "NAME": "ladoCm"
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "b22",
+                                  "fields": {
+                                    "NUM": 25
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO1": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b23",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": 300
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b24",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": 300
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b25",
+                                    "fields": {
+                                      "MS": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "IF2": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "b26",
+                            "fields": {
+                              "OP": "LT"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variable_get",
+                                  "id": "b27",
+                                  "fields": {
+                                    "NAME": "ladoCm"
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "b28",
+                                  "fields": {
+                                    "NUM": 15
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO2": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b29",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": -300
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b30",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": -300
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b31",
+                                    "fields": {
+                                      "MS": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "stepper_step",
+                            "id": "b32",
+                            "fields": {
+                              "NAME": "pasoIzq",
+                              "COUNT": 1024
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stepper_step",
+                                "id": "b33",
+                                "fields": {
+                                  "NAME": "pasoDer",
+                                  "COUNT": -1024
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "stepper_create",
+        "id": "b34",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "pasoIzq",
+          "STEPS": 2048,
+          "P1": 8,
+          "P2": 9,
+          "P3": 10,
+          "P4": 11
+        }
+      },
+      {
+        "type": "stepper_create",
+        "id": "b35",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "pasoDer",
+          "STEPS": 2048,
+          "P1": 4,
+          "P2": 5,
+          "P3": 6,
+          "P4": 7
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "b36",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "frente",
+          "TYPE": "int"
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "b37",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "ladoCm",
+          "TYPE": "int"
+        }
+      }
+    ]
+  }
+}

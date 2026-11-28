@@ -1,0 +1,333 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "arduino_setup",
+        "id": "b1",
+        "x": 20,
+        "y": 20,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "serial_begin",
+              "id": "b2",
+              "fields": {
+                "BAUD": "115200"
+              },
+              "next": {
+                "block": {
+                  "type": "servo_create",
+                  "id": "b3",
+                  "fields": {
+                    "NAME": "servoIzq",
+                    "PIN": 9
+                  },
+                  "next": {
+                    "block": {
+                      "type": "servo_create",
+                      "id": "b4",
+                      "fields": {
+                        "NAME": "servoDer",
+                        "PIN": 10
+                      },
+                      "next": {
+                        "block": {
+                          "type": "ultrasonic_create",
+                          "id": "b5",
+                          "fields": {
+                            "NAME": "us",
+                            "TRIG": 15,
+                            "ECHO": 14
+                          },
+                          "next": {
+                            "block": {
+                              "type": "delay_ms",
+                              "id": "b6",
+                              "fields": {
+                                "MS": 500
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "arduino_loop",
+        "id": "b7",
+        "x": 20,
+        "y": 460,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "variable_set",
+              "id": "b8",
+              "fields": {
+                "NAME": "dist"
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "ultrasonic_read",
+                    "id": "b9",
+                    "fields": {
+                      "NAME": "us"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "serial_println",
+                  "id": "b10",
+                  "inputs": {
+                    "TEXT": {
+                      "block": {
+                        "type": "variable_get",
+                        "id": "b11",
+                        "fields": {
+                          "NAME": "dist"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "b12",
+                      "extraState": {
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "b13",
+                            "fields": {
+                              "OP": "LT"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variable_get",
+                                  "id": "b14",
+                                  "fields": {
+                                    "NAME": "dist"
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "b15",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "servo_write",
+                            "id": "b16",
+                            "fields": {
+                              "NAME": "servoIzq",
+                              "ANGLE": 135
+                            },
+                            "next": {
+                              "block": {
+                                "type": "servo_write",
+                                "id": "b17",
+                                "fields": {
+                                  "NAME": "servoDer",
+                                  "ANGLE": 45
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b18",
+                                    "fields": {
+                                      "MS": 300
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "servo_write",
+                                        "id": "b19",
+                                        "fields": {
+                                          "NAME": "servoIzq",
+                                          "ANGLE": 90
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "servo_write",
+                                            "id": "b20",
+                                            "fields": {
+                                              "NAME": "servoDer",
+                                              "ANGLE": 90
+                                            },
+                                            "next": {
+                                              "block": {
+                                                "type": "delay_ms",
+                                                "id": "b21",
+                                                "fields": {
+                                                  "MS": 150
+                                                },
+                                                "next": {
+                                                  "block": {
+                                                    "type": "servo_write",
+                                                    "id": "b22",
+                                                    "fields": {
+                                                      "NAME": "servoIzq",
+                                                      "ANGLE": 45
+                                                    },
+                                                    "next": {
+                                                      "block": {
+                                                        "type": "servo_write",
+                                                        "id": "b23",
+                                                        "fields": {
+                                                          "NAME": "servoDer",
+                                                          "ANGLE": 45
+                                                        },
+                                                        "next": {
+                                                          "block": {
+                                                            "type": "delay_ms",
+                                                            "id": "b24",
+                                                            "fields": {
+                                                              "MS": 350
+                                                            },
+                                                            "next": {
+                                                              "block": {
+                                                                "type": "servo_write",
+                                                                "id": "b25",
+                                                                "fields": {
+                                                                  "NAME": "servoIzq",
+                                                                  "ANGLE": 90
+                                                                },
+                                                                "next": {
+                                                                  "block": {
+                                                                    "type": "servo_write",
+                                                                    "id": "b26",
+                                                                    "fields": {
+                                                                      "NAME": "servoDer",
+                                                                      "ANGLE": 90
+                                                                    },
+                                                                    "next": {
+                                                                      "block": {
+                                                                        "type": "delay_ms",
+                                                                        "id": "b27",
+                                                                        "fields": {
+                                                                          "MS": 150
+                                                                        },
+                                                                        "next": {
+                                                                          "block": {
+                                                                            "type": "servo_write",
+                                                                            "id": "b28",
+                                                                            "fields": {
+                                                                              "NAME": "servoIzq",
+                                                                              "ANGLE": 45
+                                                                            },
+                                                                            "next": {
+                                                                              "block": {
+                                                                                "type": "servo_write",
+                                                                                "id": "b29",
+                                                                                "fields": {
+                                                                                  "NAME": "servoDer",
+                                                                                  "ANGLE": 135
+                                                                                },
+                                                                                "next": {
+                                                                                  "block": {
+                                                                                    "type": "delay_ms",
+                                                                                    "id": "b30",
+                                                                                    "fields": {
+                                                                                      "MS": 400
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "servo_write",
+                            "id": "b31",
+                            "fields": {
+                              "NAME": "servoIzq",
+                              "ANGLE": 45
+                            },
+                            "next": {
+                              "block": {
+                                "type": "servo_write",
+                                "id": "b32",
+                                "fields": {
+                                  "NAME": "servoDer",
+                                  "ANGLE": 135
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "delay_ms",
+                                    "id": "b33",
+                                    "fields": {
+                                      "MS": 400
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "b34",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "NAME": "dist",
+          "TYPE": "int"
+        }
+      }
+    ]
+  }
+}
