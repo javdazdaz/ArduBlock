@@ -137,6 +137,7 @@ import { blocks as textBlocks } from './blocks/text.js';
 import { blocks as wifiBlocks } from './blocks/wifi.js';
 import { blocks as websocketBlocks } from './blocks/websocket.js';
 import { blocks as salidasBlocks } from './blocks/salidas.js';
+import { blocks as audioBlocks } from './blocks/audio.js';
 
 // ═══ Registrar todos los bloques ═══════════════
 
@@ -164,6 +165,7 @@ const allBlocks = [
   ...wifiBlocks,
   ...websocketBlocks,
   ...salidasBlocks,
+  ...audioBlocks,
 ];
 
 Blockly.common.defineBlocksWithJsonArray(allBlocks);
@@ -238,6 +240,12 @@ const _FULL_TOOLBOX_TEMPLATE = [
   { kind: 'block', type: 'tone_output_basic', level: 2 },
   { kind: 'block', type: 'tone_duration_basic', level: 1 },
   { kind: 'block', type: 'tone_output_advanced', level: 3 },
+  { kind: 'block', type: 'dac_tone', level: 2 },
+  { kind: 'block', type: 'dac_silencio', level: 2 },
+  { kind: 'block', type: 'dfplayer_create', level: 3 },
+  { kind: 'block', type: 'dfplayer_play', level: 3 },
+  { kind: 'block', type: 'dfplayer_volume', level: 3 },
+  { kind: 'block', type: 'dfplayer_stop', level: 3 },
   { kind: 'block', type: 'lcd_create', level: 3 },
   { kind: 'block', type: 'lcd_i2c_create', level: 3 },
   { kind: 'block', type: 'lcd_print', level: 3 },
@@ -444,6 +452,16 @@ export function buildToolboxForBoard(fqbn, level, options = {}) {
           { 'kind': 'block', 'type': 'tone_output_advanced', 'level': 3 },
           { 'kind': 'block', 'type': 'tone_duration_advanced', 'level': 3 },
           { 'kind': 'block', 'type': 'no_tone_output_advanced', 'level': 3 }
+        ]},
+      { 'kind': 'category', 'name': '%{BKY_CAT_SONIDO_R4}', 'colour': '160', 'level': 2,
+        'boardFilter': /^arduino:renesas_uno/,
+        'contents': [
+          { 'kind': 'block', 'type': 'dac_tone', 'level': 2 },
+          { 'kind': 'block', 'type': 'dac_silencio', 'level': 2 },
+          { 'kind': 'block', 'type': 'dfplayer_create', 'level': 3 },
+          { 'kind': 'block', 'type': 'dfplayer_play', 'level': 3 },
+          { 'kind': 'block', 'type': 'dfplayer_volume', 'level': 3 },
+          { 'kind': 'block', 'type': 'dfplayer_stop', 'level': 3 }
         ]},
       { 'kind': 'category', 'name': '%{BKY_CAT_SERIAL}', 'colour': '20', 'level': 1,
         'contents': [

@@ -355,6 +355,26 @@ describe('validator — reglas de validación', () => {
       const w = validateWorkspace(ws);
       expect(w.some(x => x.type === 'board_mismatch')).toBe(false);
     });
+
+    it('advierte si hay bloque del DAC con placa Uno', () => {
+      setBoard('arduino:avr:uno');
+      const ws = mw(
+        [mb('arduino_setup'), mb('arduino_loop')],
+        [mb('arduino_setup'), mb('arduino_loop'), mb('dac_tone')],
+      );
+      const w = validateWorkspace(ws);
+      expect(w.some(x => x.type === 'board_mismatch' && x.severity === 'error')).toBe(true);
+    });
+
+    it('no advierte si hay bloque del DFPlayer con placa R4 WiFi', () => {
+      setBoard('arduino:renesas_uno:unor4wifi');
+      const ws = mw(
+        [mb('arduino_setup'), mb('arduino_loop')],
+        [mb('arduino_setup'), mb('arduino_loop'), mb('dfplayer_play')],
+      );
+      const w = validateWorkspace(ws);
+      expect(w.some(x => x.type === 'board_mismatch')).toBe(false);
+    });
   });
 
   // ── R6d: pinMode / attachInterrupt en setup ────

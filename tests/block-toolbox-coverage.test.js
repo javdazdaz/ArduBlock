@@ -62,6 +62,7 @@ describe('toolbox completo: cada bloque genera código', () => {
       'include_header', 'library_include', 'arduino_setup', 'arduino_loop',
       // Registran estado o instancias y emiten su código en otra sección.
       'stepper_create', 'stepper_create_advanced',
+      'dfplayer_create',
       'webserver_on', 'webserver_serve', 'webserver_serve_file',
       'websocket_on_message',
     ]);
