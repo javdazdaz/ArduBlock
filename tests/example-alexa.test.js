@@ -62,6 +62,16 @@ describe('ejemplo AlexaWebSocket', () => {
     expect(sketch).not.toContain('rele');
   });
 
+  it('lee la fotoresistencia de A5 y la publica como valor crudo', () => {
+    Blockly.serialization.workspaces.load(ejemplo.state, ws);
+    const sketch = generateArduinoCode(ws);
+
+    expect(sketch).toContain('String(";l=")');
+    expect(sketch).toContain('String(analogRead(A5))');
+    // La resolución de 14 bits fija el máximo con el que la página normaliza.
+    expect(sketch).toContain('int _adcBits = 14;');
+  });
+
   it('lee el sensor de llama en el pin 3 con comparación lógica', () => {
     Blockly.serialization.workspaces.load(ejemplo.state, ws);
     const sketch = generateArduinoCode(ws);
@@ -79,6 +89,15 @@ describe('ejemplo AlexaWebSocket', () => {
     expect(PAGINA).toContain("else if(k==='luz1'||k==='luz2'||k==='llama')");
     expect(PAGINA).toContain('<code>llama=1</code>');
     expect(PAGINA).toContain('Hay llama en el sensor.');
+  });
+
+  it('la página grafica la luz y la nombra en el protocolo', () => {
+    expect(PAGINA).toContain('id="v-luz"');
+    expect(PAGINA).toContain('id="g3"');
+    expect(PAGINA).toContain("else if(k==='l')");
+    expect(PAGINA).toContain('<code>l=12345</code>');
+    expect(PAGINA).toContain('divisor de 100 kΩ');
+    expect(PAGINA).toContain('La luz está en');
   });
 
   it('publica cada dos segundos sin detener el loop', () => {

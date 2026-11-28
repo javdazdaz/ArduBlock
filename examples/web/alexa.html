@@ -53,12 +53,12 @@ category: WebSocket
   .app{display:grid;gap:14px;font-size:.9rem}
   h1{font-size:1.15rem;margin:0}
   .sub{color:var(--tenue);font-size:.78rem;margin:0}
-  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
   .tarjeta.alerta{border-color:var(--fuego)}
   .tarjeta.alerta strong{color:var(--fuego)}
   .tarjeta{background:var(--card);border:1px solid var(--borde);border-radius:12px;padding:12px}
   .tarjeta span{display:block;font-size:.68rem;color:var(--tenue);text-transform:uppercase;letter-spacing:.5px}
-  .tarjeta strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+  .tarjeta strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
   .tarjeta small{color:var(--tenue);font-size:.72rem;margin-left:4px}
   .voz{display:flex;gap:8px;flex-wrap:wrap}
   .voz input{flex:1;min-width:180px;background:var(--card);border:1px solid var(--borde);color:var(--texto);border-radius:10px;padding:10px 12px;font:inherit}
@@ -81,6 +81,7 @@ category: WebSocket
     <div class="tarjeta"><span>DHT11</span><strong id="v-dt">—</strong><small>°C</small></div>
     <div class="tarjeta"><span>Humedad</span><strong id="v-dh">—</strong><small>%</small></div>
     <div class="tarjeta" id="t-llama"><span>Llama</span><strong id="v-llama">—</strong></div>
+    <div class="tarjeta"><span>Luz</span><strong id="v-luz">—</strong><small>%</small></div>
   </div>
   <div class="voz">
     <button class="mic" id="micro" aria-pressed="false">Hablar</button>
@@ -99,6 +100,7 @@ category: WebSocket
   function pintar(d){
     $('v-lm').textContent=n(d.lm); $('v-dt').textContent=n(d.dt); $('v-dh').textContent=n(d.dh);
     $('v-llama').textContent=d.llama?'sí':'no';
+    $('v-luz').textContent=d.luz===null?'—':Math.round(d.luz*100/16383);
     $('t-llama').className='tarjeta'+(d.llama?' alerta':'');
   }
   function decir(texto, clase){
@@ -149,6 +151,9 @@ category: WebSocket
     if(/(temperatura|grados|calor|frío|frio)/.test(f)){
       var t=d.lm!==null?d.lm:d.dt;
       return t===null?'Todavía no tengo la temperatura.':('La temperatura es de '+t.toFixed(1).replace('.',',')+' grados.');
+    }
+    if(/(cuánta luz|cuanta luz|iluminación|iluminacion|luminosidad|oscuridad)/.test(f)){
+      return d.luz===null?'Todavía no tengo la luz.':('La luz está en '+Math.round(d.luz*100/16383)+' por ciento.');
     }
     if(/(llama|fuego|incendio)/.test(f)){
       return d.llama?'Hay llama en el sensor.':'No hay llama.';
@@ -212,14 +217,16 @@ category: WebSocket
   <p class="sub">Una muestra cada dos segundos; la placa promedia ocho lecturas del LM35.</p>
   <div class="grafico"><p class="titulo"><span>Temperatura · LM35 y DHT11</span><b id="v1">—</b></p><div class="caja" id="g1"></div></div>
   <div class="grafico"><p class="titulo"><span>Humedad relativa · DHT11</span><b id="v2">—</b></p><div class="caja" id="g2"></div></div>
+  <div class="grafico"><p class="titulo"><span>Luz · A5, divisor de 100 kΩ</span><b id="v3">—</b></p><div class="caja" id="g3"></div></div>
 </section>
 <script>
 (function(){
   var U=window.uPlot;
-  var e1=document.getElementById('g1'), e2=document.getElementById('g2');
+  var e1=document.getElementById('g1'), e2=document.getElementById('g2'), e3=document.getElementById('g3');
   if(!U){ e1.textContent='uPlot no cargó'; return; }
-  var g1=null, g2=null;
+  var g1=null, g2=null, g3=null;
   function ancho(el){ return Math.max(280, el.clientWidth); }
+  function rango(u,min,max){ return [max-60,max]; }
   function hora(t){
     var d=new Date(t*1000);
     return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
@@ -231,45 +238,53 @@ category: WebSocket
       {stroke:'#8b949e',grid:{stroke:'#232a33'},ticks:{stroke:'#30363d'},size:46}
     ];
   }
+  function base(el, series, escalaY, altura){
+    var ahora=Math.round(Date.now()/1000);
+    var datos=[[ahora]];
+    for(var i=1;i<series.length;i++) datos.push([null]);
+    var opciones={
+      width:ancho(el), height:altura, legend:{show:false},
+      cursor:{points:{show:false}},
+      scales:{x:{time:true,range:rango}},
+      series:series, axes:ejes()
+    };
+    if(escalaY) opciones.scales.y={range:escalaY};
+    return new U(opciones, datos, el);
+  }
   function montar(){
     if(e1.clientWidth<200){ setTimeout(montar,50); return; }
     try{
-      g1=new U({
-        width:ancho(e1), height:200,
-        legend:{show:false},
-        cursor:{points:{show:false}},
-        scales:{x:{time:true,range:function(u,min,max){ return [max-60,max]; }}},
-        series:[{},{label:'LM35',stroke:'#4ade80',width:2,spanGaps:true},{label:'DHT11',stroke:'#fb923c',width:2,spanGaps:true}],
-        axes:ejes()
-      }, [[Math.round(Date.now()/1000)],[null],[null]], e1);
-      g2=new U({
-        width:ancho(e2), height:200,
-        legend:{show:false},
-        cursor:{points:{show:false}},
-        scales:{x:{time:true,range:function(u,min,max){ return [max-60,max]; }}},
-        series:[{},{label:'Humedad',stroke:'#6c5ce7',width:2,spanGaps:true}],
-        axes:ejes()
-      }, [[Math.round(Date.now()/1000)],[null]], e2);
+      g1=base(e1,[{},{label:'LM35',stroke:'#4ade80',width:2,spanGaps:true},{label:'DHT11',stroke:'#fb923c',width:2,spanGaps:true}],null,200);
+      g2=base(e2,[{},{label:'Humedad',stroke:'#6c5ce7',width:2,spanGaps:true}],null,200);
+      g3=base(e3,[{},{label:'Luz',stroke:'#fbbf24',width:2,spanGaps:true}],[0,100],170);
     }catch(e){
       e1.textContent='Error al crear el gráfico: '+e.message;
       return;
     }
     g1.setSize({width:ancho(e1),height:200});
     g2.setSize({width:ancho(e2),height:200});
+    g3.setSize({width:ancho(e3),height:170});
     parent.alCambiar(dibujar);
   }
   function valor(v){ return (v===null||v===undefined||isNaN(v))?'—':v.toFixed(1); }
+  function luzPct(v){ return (v===null||v===undefined||isNaN(v))?'—':Math.round(v*100/16383)+' %'; }
   function dibujar(d){
     document.getElementById('v1').textContent=valor(d.lm);
     document.getElementById('v2').textContent=valor(d.dh);
+    document.getElementById('v3').textContent=luzPct(d.luz);
     if(!g1 || d.hist.length<2) return;
-    var xs=[], a=[], b=[], c=[];
-    d.hist.forEach(function(p){ xs.push(p[0]); a.push(p[1]); b.push(p[2]); c.push(p[3]); });
-    g1.setData([xs,a,b]); g2.setData([xs,c]);
+    var xs=[], a=[], b=[], c=[], e=[];
+    d.hist.forEach(function(p){
+      xs.push(p[0]); a.push(p[1]); b.push(p[2]); c.push(p[3]);
+      e.push(p[4]===null||p[4]===undefined?null:p[4]*100/16383);
+    });
+    g1.setData([xs,a,b]); g2.setData([xs,c]); g3.setData([xs,e]);
   }
   addEventListener('resize',function(){
     if(!g1) return;
-    g1.setSize({width:ancho(e1),height:200}); g2.setSize({width:ancho(e2),height:200});
+    g1.setSize({width:ancho(e1),height:200});
+    g2.setSize({width:ancho(e2),height:200});
+    g3.setSize({width:ancho(e3),height:170});
   });
   // El frame necesita un par de ciclos de pintura para tener ancho propio.
   setTimeout(montar,50);
@@ -464,6 +479,7 @@ category: WebSocket
     <tr><td>placa → navegador</td><td><code>t=23.40;d=23.10;h=48.00</code></td><td>LM35, temperatura y humedad del DHT11</td></tr>
     <tr><td>placa → navegador</td><td><code>luz1=0;luz2=1</code></td><td>Estado de las dos salidas</td></tr>
     <tr><td>placa → navegador</td><td><code>llama=1</code></td><td>Sensor digital de llama en el pin 3</td></tr>
+    <tr><td>placa → navegador</td><td><code>l=12345</code></td><td>Fotoresistencia en A5, valor crudo del ADC de 14 bits</td></tr>
   </table>
   <div class="registro" id="reg"></div>
 </section>
@@ -471,7 +487,7 @@ category: WebSocket
 (function(){
   var reg=document.getElementById('reg');
   parent.alCambiar(function(d){
-    var linea='t='+(d.lm===null?'null':d.lm.toFixed(2))+' d='+(d.dt===null?'null':d.dt.toFixed(2))+' h='+(d.dh===null?'null':d.dh.toFixed(2))+' llama='+d.llama+' luz1='+d.luz1+' luz2='+d.luz2;
+    var linea='t='+(d.lm===null?'null':d.lm.toFixed(2))+' d='+(d.dt===null?'null':d.dt.toFixed(2))+' h='+(d.dh===null?'null':d.dh.toFixed(2))+' llama='+d.llama+' l='+(d.luz===null?'null':d.luz)+' luz1='+d.luz1+' luz2='+d.luz2;
     var div=document.createElement('div'); div.textContent=linea;
     if(!reg.firstChild || reg.firstChild.textContent!==linea) reg.insertBefore(div, reg.firstChild);
     while(reg.childNodes.length>40) reg.removeChild(reg.lastChild);
@@ -494,13 +510,13 @@ var uPlot=function(){"use strict";const l="u-off",e="u-label",t="width",n="heigh
 (function(){
   var APPS=[
     {id:'inicio', nombre:'Asistente', detalle:'voz y estado'},
-    {id:'sensores', nombre:'Sensores', detalle:'LM35 y DHT11'},
+    {id:'sensores', nombre:'Sensores', detalle:'LM35, DHT11 y luz'},
     {id:'luces', nombre:'Luces', detalle:'pin 4 y 5'},
     {id:'juegos', nombre:'Juegos', detalle:'pong y serpiente'},
     {id:'animaciones', nombre:'Animaciones', detalle:'CSS y canvas'},
     {id:'protocolo', nombre:'Protocolo', detalle:'mensajes'}
   ];
-  var datos={lm:null,dt:null,dh:null,llama:0,luz1:0,luz2:0,conectado:false,hist:[]};
+  var datos={lm:null,dt:null,dh:null,luz:null,llama:0,luz1:0,luz2:0,conectado:false,hist:[]};
   var oyentes=[];
   var vista=document.getElementById('vista');
   var nav=document.getElementById('nav');
@@ -524,11 +540,12 @@ var uPlot=function(){"use strict";const l="u-off",e="u-label",t="width",n="heigh
       if(k==='t'){ datos.lm=v; cambio=true; }
       else if(k==='d'){ datos.dt=v; cambio=true; }
       else if(k==='h'){ datos.dh=v; cambio=true; }
+      else if(k==='l'){ datos.luz=v; cambio=true; }
       else if(k==='luz1'||k==='luz2'||k==='llama'){ datos[k]=v; cambio=true; }
     });
     if(!cambio) return;
     if(txt.indexOf('t=')>=0 || txt.indexOf('d=')>=0 || txt.indexOf('h=')>=0){
-      datos.hist.push([tiempo, datos.lm, datos.dt, datos.dh]);
+      datos.hist.push([tiempo, datos.lm, datos.dt, datos.dh, datos.luz]);
       if(datos.hist.length>90) datos.hist.shift();
     }
     emitir();

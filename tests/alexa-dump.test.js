@@ -71,9 +71,9 @@ describe('dump AlexaWebSocket', () => {
     cada.nextConnection.connect(espera.previousConnection);
 
     const join = ws.newBlock('text_join');
-    join.loadExtraState({ itemCount: 6 });
-    const etiquetas = ['t=', ';d=', ';h='];
-    for (let i = 0; i < 3; i++) {
+    join.loadExtraState({ itemCount: 8 });
+    const etiquetas = ['t=', ';d=', ';h=', ';l='];
+    for (let i = 0; i < 4; i++) {
       const txt = ws.newBlock('text');
       txt.setFieldValue(etiquetas[i], 'TEXT');
       join.getInput('ADD' + (i * 2)).connection.connect(txt.outputConnection);
@@ -87,6 +87,10 @@ describe('dump AlexaWebSocket', () => {
     const dhtH = ws.newBlock('dht_humidity');
     dhtH.setFieldValue('dht', 'NAME');
     join.getInput('ADD5').connection.connect(dhtH.outputConnection);
+    // ── fotoresistencia en A5, divisor de 100 kΩ ──
+    const ldr = ws.newBlock('analog_read_basic');
+    ldr.setFieldValue('5', 'PIN');
+    join.getInput('ADD7').connection.connect(ldr.outputConnection);
 
     const enviarSensores = ws.newBlock('websocket_send');
     enviarSensores.getInput('VALUE').connection.connect(join.outputConnection);

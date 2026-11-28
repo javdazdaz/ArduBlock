@@ -146,7 +146,7 @@
                           "type": "text_join",
                           "id": "b17",
                           "extraState": {
-                            "itemCount": 6
+                            "itemCount": 8
                           },
                           "inputs": {
                             "ADD0": {
@@ -202,6 +202,24 @@
                                   "NAME": "dht"
                                 }
                               }
+                            },
+                            "ADD6": {
+                              "block": {
+                                "type": "text",
+                                "id": "b24",
+                                "fields": {
+                                  "TEXT": ";l="
+                                }
+                              }
+                            },
+                            "ADD7": {
+                              "block": {
+                                "type": "analog_read_basic",
+                                "id": "b25",
+                                "fields": {
+                                  "PIN": "5"
+                                }
+                              }
                             }
                           }
                         }
@@ -210,19 +228,19 @@
                     "next": {
                       "block": {
                         "type": "websocket_send",
-                        "id": "b24",
+                        "id": "b26",
                         "inputs": {
                           "VALUE": {
                             "block": {
                               "type": "salidas_estado_texto",
-                              "id": "b25"
+                              "id": "b27"
                             }
                           }
                         },
                         "next": {
                           "block": {
                             "type": "controls_if",
-                            "id": "b26",
+                            "id": "b28",
                             "extraState": {
                               "hasElse": true
                             },
@@ -230,7 +248,7 @@
                               "IF0": {
                                 "block": {
                                   "type": "hw201_detecta",
-                                  "id": "b27",
+                                  "id": "b29",
                                   "fields": {
                                     "POLARIDAD": "LOW"
                                   },
@@ -238,7 +256,7 @@
                                     "PIN": {
                                       "block": {
                                         "type": "math_number",
-                                        "id": "b28",
+                                        "id": "b30",
                                         "fields": {
                                           "NUM": 3
                                         }
@@ -250,12 +268,12 @@
                               "DO0": {
                                 "block": {
                                   "type": "websocket_send",
-                                  "id": "b29",
+                                  "id": "b31",
                                   "inputs": {
                                     "VALUE": {
                                       "block": {
                                         "type": "text",
-                                        "id": "b30",
+                                        "id": "b32",
                                         "fields": {
                                           "TEXT": "llama=1"
                                         }
@@ -267,12 +285,12 @@
                               "ELSE": {
                                 "block": {
                                   "type": "websocket_send",
-                                  "id": "b31",
+                                  "id": "b33",
                                   "inputs": {
                                     "VALUE": {
                                       "block": {
                                         "type": "text",
-                                        "id": "b32",
+                                        "id": "b34",
                                         "fields": {
                                           "TEXT": "llama=0"
                                         }
@@ -292,7 +310,7 @@
               "next": {
                 "block": {
                   "type": "delay_ms",
-                  "id": "b33",
+                  "id": "b35",
                   "fields": {
                     "MS": 10
                   }
@@ -304,23 +322,23 @@
       },
       {
         "type": "websocket_on_message",
-        "id": "b34",
+        "id": "b36",
         "x": 420,
         "y": 20,
         "inputs": {
           "DO": {
             "block": {
               "type": "salida_atender_mensaje",
-              "id": "b35",
+              "id": "b37",
               "next": {
                 "block": {
                   "type": "websocket_send",
-                  "id": "b36",
+                  "id": "b38",
                   "inputs": {
                     "VALUE": {
                       "block": {
                         "type": "salidas_estado_texto",
-                        "id": "b37"
+                        "id": "b39"
                       }
                     }
                   }
