@@ -62,6 +62,25 @@ describe('ejemplo AlexaWebSocket', () => {
     expect(sketch).not.toContain('rele');
   });
 
+  it('lee el sensor de llama en el pin 3 con comparación lógica', () => {
+    Blockly.serialization.workspaces.load(ejemplo.state, ws);
+    const sketch = generateArduinoCode(ws);
+
+    expect(sketch).toContain('pinMode(3, INPUT_PULLUP);');
+    expect(sketch).toContain('if (digitalRead(3) == false) {');
+    expect(sketch).toContain('_wsSend(String("llama=1"));');
+    expect(sketch).toContain('_wsSend(String("llama=0"));');
+    // El sensor configura su pin una sola vez y con el modo del alumno.
+    expect(sketch.match(/pinMode\(3,/g)).toHaveLength(1);
+  });
+
+  it('la página muestra la llama y la publica en el protocolo', () => {
+    expect(PAGINA).toContain('id="v-llama"');
+    expect(PAGINA).toContain("else if(k==='luz1'||k==='luz2'||k==='llama')");
+    expect(PAGINA).toContain('<code>llama=1</code>');
+    expect(PAGINA).toContain('Hay llama en el sensor.');
+  });
+
   it('publica cada dos segundos sin detener el loop', () => {
     Blockly.serialization.workspaces.load(ejemplo.state, ws);
     const sketch = generateArduinoCode(ws);

@@ -89,6 +89,16 @@
                                                     "NAME": "luz2",
                                                     "PIN": "5",
                                                     "ACTIVO": "HIGH"
+                                                  },
+                                                  "next": {
+                                                    "block": {
+                                                      "type": "pin_mode_basic",
+                                                      "id": "b13",
+                                                      "fields": {
+                                                        "PIN": "3",
+                                                        "MODE": "INPUT_PULLUP"
+                                                      }
+                                                    }
                                                   }
                                                 }
                                               }
@@ -114,14 +124,14 @@
       },
       {
         "type": "arduino_loop",
-        "id": "b13",
+        "id": "b14",
         "x": 20,
         "y": 620,
         "inputs": {
           "BODY": {
             "block": {
               "type": "cada_ms",
-              "id": "b14",
+              "id": "b15",
               "fields": {
                 "MS": 2000
               },
@@ -129,12 +139,12 @@
                 "DO": {
                   "block": {
                     "type": "websocket_send",
-                    "id": "b15",
+                    "id": "b16",
                     "inputs": {
                       "VALUE": {
                         "block": {
                           "type": "text_join",
-                          "id": "b16",
+                          "id": "b17",
                           "extraState": {
                             "itemCount": 6
                           },
@@ -142,7 +152,7 @@
                             "ADD0": {
                               "block": {
                                 "type": "text",
-                                "id": "b17",
+                                "id": "b18",
                                 "fields": {
                                   "TEXT": "t="
                                 }
@@ -151,7 +161,7 @@
                             "ADD1": {
                               "block": {
                                 "type": "lm35_temp",
-                                "id": "b18",
+                                "id": "b19",
                                 "fields": {
                                   "PIN": "0"
                                 }
@@ -160,7 +170,7 @@
                             "ADD2": {
                               "block": {
                                 "type": "text",
-                                "id": "b19",
+                                "id": "b20",
                                 "fields": {
                                   "TEXT": ";d="
                                 }
@@ -169,7 +179,7 @@
                             "ADD3": {
                               "block": {
                                 "type": "dht_temp",
-                                "id": "b20",
+                                "id": "b21",
                                 "fields": {
                                   "NAME": "dht"
                                 }
@@ -178,7 +188,7 @@
                             "ADD4": {
                               "block": {
                                 "type": "text",
-                                "id": "b21",
+                                "id": "b22",
                                 "fields": {
                                   "TEXT": ";h="
                                 }
@@ -187,7 +197,7 @@
                             "ADD5": {
                               "block": {
                                 "type": "dht_humidity",
-                                "id": "b22",
+                                "id": "b23",
                                 "fields": {
                                   "NAME": "dht"
                                 }
@@ -200,12 +210,77 @@
                     "next": {
                       "block": {
                         "type": "websocket_send",
-                        "id": "b23",
+                        "id": "b24",
                         "inputs": {
                           "VALUE": {
                             "block": {
                               "type": "salidas_estado_texto",
-                              "id": "b24"
+                              "id": "b25"
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "controls_if",
+                            "id": "b26",
+                            "extraState": {
+                              "hasElse": true
+                            },
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "hw201_detecta",
+                                  "id": "b27",
+                                  "fields": {
+                                    "POLARIDAD": "LOW"
+                                  },
+                                  "inputs": {
+                                    "PIN": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "b28",
+                                        "fields": {
+                                          "NUM": 3
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "websocket_send",
+                                  "id": "b29",
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "b30",
+                                        "fields": {
+                                          "TEXT": "llama=1"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "ELSE": {
+                                "block": {
+                                  "type": "websocket_send",
+                                  "id": "b31",
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "b32",
+                                        "fields": {
+                                          "TEXT": "llama=0"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
                             }
                           }
                         }
@@ -217,7 +292,7 @@
               "next": {
                 "block": {
                   "type": "delay_ms",
-                  "id": "b25",
+                  "id": "b33",
                   "fields": {
                     "MS": 10
                   }
@@ -229,23 +304,23 @@
       },
       {
         "type": "websocket_on_message",
-        "id": "b26",
+        "id": "b34",
         "x": 420,
         "y": 20,
         "inputs": {
           "DO": {
             "block": {
               "type": "salida_atender_mensaje",
-              "id": "b27",
+              "id": "b35",
               "next": {
                 "block": {
                   "type": "websocket_send",
-                  "id": "b28",
+                  "id": "b36",
                   "inputs": {
                     "VALUE": {
                       "block": {
                         "type": "salidas_estado_texto",
-                        "id": "b29"
+                        "id": "b37"
                       }
                     }
                   }

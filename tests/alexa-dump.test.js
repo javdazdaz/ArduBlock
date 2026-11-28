@@ -52,12 +52,15 @@ describe('dump AlexaWebSocket', () => {
     dht.setFieldValue('DHT11', 'TYPE');
     luz1.setFieldValue('luz1', 'NAME'); luz1.setFieldValue('4', 'PIN');
     luz2.setFieldValue('luz2', 'NAME'); luz2.setFieldValue('5', 'PIN');
+    const pinLlama = ws.newBlock('pin_mode_basic');
+    pinLlama.setFieldValue('3', 'PIN');
+    pinLlama.setFieldValue('INPUT_PULLUP', 'MODE');
 
     const ipValor = ws.newBlock('wifi_ip');
     ip.getInput('TEXT').connection.connect(ipValor.outputConnection);
 
     setup.getInput('BODY').connection.connect(serial.previousConnection);
-    encadenar(serial, [ap, ip, web, pagina, wsBegin, adc, dht, luz1, luz2]);
+    encadenar(serial, [ap, ip, web, pagina, wsBegin, adc, dht, luz1, luz2, pinLlama]);
 
     // ── loop: cada 2 s publica sensores y salidas ──
     const cada = ws.newBlock('cada_ms');
@@ -91,8 +94,27 @@ describe('dump AlexaWebSocket', () => {
     const enviarSalidas = ws.newBlock('websocket_send');
     enviarSalidas.getInput('VALUE').connection.connect(estadoSalidas.outputConnection);
 
+    // ── sensor de llama en el pin 3, comparado con FALSE ──
+    const si = ws.newBlock('controls_if');
+    if (si.loadExtraState) si.loadExtraState({ elseIfCount: 0, hasElse: true });
+    const sensor = ws.newBlock('hw201_detecta');
+    sensor.setFieldValue('LOW', 'POLARIDAD');
+    const pin3 = ws.newBlock('math_number');
+    pin3.setFieldValue('3', 'NUM');
+    sensor.getInput('PIN').connection.connect(pin3.outputConnection);
+    const conLlama = ws.newBlock('websocket_send');
+    const t1 = ws.newBlock('text'); t1.setFieldValue('llama=1', 'TEXT');
+    conLlama.getInput('VALUE').connection.connect(t1.outputConnection);
+    const sinLlama = ws.newBlock('websocket_send');
+    const t0 = ws.newBlock('text'); t0.setFieldValue('llama=0', 'TEXT');
+    sinLlama.getInput('VALUE').connection.connect(t0.outputConnection);
+    si.getInput('IF0').connection.connect(sensor.outputConnection);
+    si.getInput('DO0').connection.connect(conLlama.previousConnection);
+    si.getInput('ELSE').connection.connect(sinLlama.previousConnection);
+
     cada.getInput('DO').connection.connect(enviarSensores.previousConnection);
     enviarSensores.nextConnection.connect(enviarSalidas.previousConnection);
+    enviarSalidas.nextConnection.connect(si.previousConnection);
 
     // ── órdenes del navegador ──
     const onMsg = ws.newBlock('websocket_on_message');
@@ -125,7 +147,7 @@ describe('dump AlexaWebSocket', () => {
     final.blocks.blocks.forEach(renombrar);
 
     fs.writeFileSync(
-      path.resolve('examples/blockly-states/ardublock-examples/web/AlexaCasa.json'),
+      path.resolve('examples/blockly-states/ardublock-examples/web/AlexaWebSocket.json'),
       JSON.stringify(final, null, 2) + '\n'
     );
 

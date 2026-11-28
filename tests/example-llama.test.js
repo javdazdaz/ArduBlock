@@ -40,7 +40,7 @@ describe('ejemplo SensorLlamaWebSocket', () => {
 
   it('el estado carga en Blockly sin lanzar', () => {
     Blockly.serialization.workspaces.load(ejemplo.state, ws);
-    expect(ws.getAllBlocks(false).length).toBe(19);
+    expect(ws.getAllBlocks(false).length).toBe(18);
   });
 
   it('el sketch sirve la página y configura el pin del sensor', () => {
@@ -55,14 +55,25 @@ describe('ejemplo SensorLlamaWebSocket', () => {
     expect(sketch).not.toContain('_wsServer');
   });
 
-  it('el loop envía el estado del sensor y espera 250 ms', () => {
+  it('el loop compara con un valor lógico y envía el estado', () => {
     Blockly.serialization.workspaces.load(ejemplo.state, ws);
     const sketch = generateArduinoCode(ws);
 
-    expect(sketch).toContain('if (digitalRead(2) == 1) {');
-    expect(sketch).toContain('_wsSend(String("llama=0"));');
+    // El sensor entrega FALSE al detectar: la comparación es lógica, no un 1.
+    expect(sketch).toContain('if (digitalRead(2) == false) {');
     expect(sketch).toContain('_wsSend(String("llama=1"));');
+    expect(sketch).toContain('_wsSend(String("llama=0"));');
     expect(sketch).toContain('delay(250);');
+    // Las ramas no quedan invertidas: detectar envía llama=1.
+    const si = sketch.indexOf('if (digitalRead(2) == false) {');
+    expect(sketch.indexOf('llama=1', si)).toBeLessThan(sketch.indexOf('llama=0', si));
+  });
+
+  it('el pin del sensor se configura una sola vez', () => {
+    Blockly.serialization.workspaces.load(ejemplo.state, ws);
+    const sketch = generateArduinoCode(ws);
+    expect(sketch.match(/pinMode\(2,/g)).toHaveLength(1);
+    expect(sketch).toContain('pinMode(2, INPUT_PULLUP);');
   });
 
   it('el pinMode queda dentro de setup', () => {
