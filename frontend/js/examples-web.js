@@ -10,6 +10,7 @@
 import _LucesWebSocket from '../../examples/blockly-states/ardublock-examples/web/LucesWebSocket.json';
 import _SensorLlamaWebSocket from '../../examples/blockly-states/ardublock-examples/web/SensorLlamaWebSocket.json';
 import _AlexaWebSocket from '../../examples/blockly-states/ardublock-examples/web/AlexaWebSocket.json';
+import _SonidoWebSocket from '../../examples/blockly-states/ardublock-examples/audio/SonidoWebSocket.json';
 
 /**
  * Pide una página del panel de sitios web y la devuelve como tab.
@@ -76,6 +77,22 @@ export const webExamples = [
     },
     state: _AlexaWebSocket,
     recursoHtml: 'alexa.html',
+    board: 'arduino:renesas_uno:unor4wifi',
+  },
+  {
+    name: 'SonidoWebSocket',
+    source: 'ardublock-examples',
+    category: 'audio',
+    description: {
+      es: 'Reproduce pistas del DFPlayer Mini y genera un tono por el DAC de A0 desde una página que sirve la placa; las órdenes viajan por WebSocket y el estado vuelve al navegador',
+      en: 'Plays DFPlayer Mini tracks and generates a tone on the A0 DAC from a page the board serves; commands travel over WebSocket and the state comes back to the browser'
+    },
+    comment: {
+      es: '/*\n  SonidoWebSocket\n\n  Reproduce pistas del DFPlayer Mini y genera\n  un tono por el DAC desde una página que\n  sirve la placa; las órdenes viajan por\n  WebSocket y el estado vuelve al navegador.\n\n  Cableado  DFPlayer Mini: VCC a 5V, GND a GND,\n            TX del módulo a D2 con una resistencia\n            de 1k, RX del módulo a D11 y el parlante\n            entre SPK1 y SPK2. Buzzer pasivo entre\n            A0 y GND.\n\n  setup()   crea la red "MiArduino" (clave\n            12345678), sirve sonido.html en el\n            puerto 80, abre el WebSocket en ese\n            mismo puerto, abre el enlace del\n            DFPlayer a 9600, deja el volumen en 20\n            y reproduce la pista 1.\n  mensaje   "pista1", "vol25", "tono440",\n            "silencio" y "parar" cambian el sonido;\n            la respuesta es "pista=1;vol=20;tono=440;df=1".\n\n  Conéctese a la red MiArduino y abra\n  http://192.168.4.1 desde el teléfono.\n\n  ArduBlock — 2026\n*/',
+      en: '/*\n  SonidoWebSocket\n\n  Plays DFPlayer Mini tracks and generates a\n  tone on the DAC from a page the board serves;\n  commands travel over WebSocket and the state\n  comes back to the browser.\n\n  Wiring    DFPlayer Mini: VCC to 5V, GND to GND,\n            module TX to D2 through a 1k resistor,\n            module RX to D11 and the speaker between\n            SPK1 and SPK2. Passive buzzer between\n            A0 and GND.\n\n  setup()   starts the "MiArduino" network\n            (password 12345678), serves sonido.html\n            on port 80, opens the WebSocket on that\n            same port, opens the DFPlayer link at\n            9600, leaves the volume at 20 and plays\n            track 1.\n  message   "pista1", "vol25", "tono440",\n            "silencio" and "parar" change the sound;\n            the reply is "pista=1;vol=20;tono=440;df=1".\n\n  Join the MiArduino network and open\n  http://192.168.4.1 from a phone.\n\n  ArduBlock — 2026\n*/'
+    },
+    state: _SonidoWebSocket,
+    recursoHtml: 'sonido.html',
     board: 'arduino:renesas_uno:unor4wifi',
   },
 ];

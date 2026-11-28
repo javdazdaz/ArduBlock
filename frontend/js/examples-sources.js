@@ -46,6 +46,7 @@ export const sources = [
       { id: 'oled',   label: { es: 'Pantalla OLED SSD1315', en: 'SSD1315 OLED display' } },
       { id: 'web',    label: { es: 'Web y WebSocket', en: 'Web and WebSocket' } },
       { id: 'robots', label: { es: 'Robots: SMARS', en: 'Robots: SMARS' } },
+      { id: 'audio',  label: { es: 'Sonido (R4)', en: 'Sound (R4)' } },
     ]
   },
 ];

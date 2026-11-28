@@ -1,0 +1,893 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "variable_global",
+        "id": "variable_global_1",
+        "x": 20,
+        "y": 980,
+        "fields": {
+          "NAME": "pista",
+          "TYPE": "int"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "math_number",
+              "id": "math_number_1",
+              "fields": {
+                "NUM": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "variable_global_2",
+        "x": 20,
+        "y": 1120,
+        "fields": {
+          "NAME": "vol",
+          "TYPE": "int"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "math_number",
+              "id": "math_number_2",
+              "fields": {
+                "NUM": 20
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "variable_global",
+        "id": "variable_global_3",
+        "x": 20,
+        "y": 1260,
+        "fields": {
+          "NAME": "tono",
+          "TYPE": "int"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "math_number",
+              "id": "math_number_3",
+              "fields": {
+                "NUM": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "arduino_setup",
+        "id": "arduino_setup_1",
+        "x": 20,
+        "y": 20,
+        "inputs": {
+          "BODY": {
+            "block": {
+              "type": "serial_begin",
+              "id": "serial_begin_1",
+              "fields": {
+                "BAUD": "115200"
+              },
+              "next": {
+                "block": {
+                  "type": "wifi_access_point",
+                  "id": "wifi_access_point_1",
+                  "fields": {
+                    "SSID": "MiArduino",
+                    "PASS": "12345678"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "webserver_begin",
+                      "id": "webserver_begin_1",
+                      "fields": {
+                        "PORT": 80
+                      },
+                      "next": {
+                        "block": {
+                          "type": "webserver_serve_file",
+                          "id": "webserver_serve_file_1",
+                          "fields": {
+                            "FILE": "sonido.html"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "websocket_begin",
+                              "id": "websocket_begin_1",
+                              "fields": {
+                                "PORT": 80
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "dfplayer_create",
+                                  "id": "dfplayer_create_1",
+                                  "fields": {
+                                    "RX": "2",
+                                    "TX": "11"
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "dfplayer_volume",
+                                      "id": "dfplayer_volume_1",
+                                      "fields": {
+                                        "VOLUME": 20
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "dfplayer_play",
+                                          "id": "dfplayer_play_1",
+                                          "fields": {
+                                            "TRACK": 1
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "arduino_loop",
+        "id": "arduino_loop_1",
+        "x": 20,
+        "y": 540
+      },
+      {
+        "type": "websocket_on_message",
+        "id": "websocket_on_message_1",
+        "x": 620,
+        "y": 20,
+        "inputs": {
+          "DO": {
+            "block": {
+              "type": "controls_if",
+              "id": "controls_if_1",
+              "extraState": {
+                "elseIfCount": 11
+              },
+              "inputs": {
+                "IF0": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_1",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_1"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_1",
+                          "fields": {
+                            "TEXT": "pista1"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO0": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_1",
+                    "fields": {
+                      "NAME": "pista"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_4",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_play",
+                        "id": "dfplayer_play_2",
+                        "fields": {
+                          "TRACK": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF1": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_2",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_2"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_2",
+                          "fields": {
+                            "TEXT": "pista2"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO1": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_2",
+                    "fields": {
+                      "NAME": "pista"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_5",
+                          "fields": {
+                            "NUM": 2
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_play",
+                        "id": "dfplayer_play_3",
+                        "fields": {
+                          "TRACK": 2
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF2": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_3",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_3"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_3",
+                          "fields": {
+                            "TEXT": "pista3"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO2": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_3",
+                    "fields": {
+                      "NAME": "pista"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_6",
+                          "fields": {
+                            "NUM": 3
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_play",
+                        "id": "dfplayer_play_4",
+                        "fields": {
+                          "TRACK": 3
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF3": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_4",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_4"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_4",
+                          "fields": {
+                            "TEXT": "vol10"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO3": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_4",
+                    "fields": {
+                      "NAME": "vol"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_7",
+                          "fields": {
+                            "NUM": 10
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_volume",
+                        "id": "dfplayer_volume_2",
+                        "fields": {
+                          "VOLUME": 10
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF4": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_5",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_5"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_5",
+                          "fields": {
+                            "TEXT": "vol15"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO4": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_5",
+                    "fields": {
+                      "NAME": "vol"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_8",
+                          "fields": {
+                            "NUM": 15
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_volume",
+                        "id": "dfplayer_volume_3",
+                        "fields": {
+                          "VOLUME": 15
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF5": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_6",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_6"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_6",
+                          "fields": {
+                            "TEXT": "vol20"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO5": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_6",
+                    "fields": {
+                      "NAME": "vol"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_9",
+                          "fields": {
+                            "NUM": 20
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_volume",
+                        "id": "dfplayer_volume_4",
+                        "fields": {
+                          "VOLUME": 20
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF6": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_7",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_7"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_7",
+                          "fields": {
+                            "TEXT": "vol25"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO6": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_7",
+                    "fields": {
+                      "NAME": "vol"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_10",
+                          "fields": {
+                            "NUM": 25
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_volume",
+                        "id": "dfplayer_volume_5",
+                        "fields": {
+                          "VOLUME": 25
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF7": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_8",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_8"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_8",
+                          "fields": {
+                            "TEXT": "vol30"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO7": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_8",
+                    "fields": {
+                      "NAME": "vol"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_11",
+                          "fields": {
+                            "NUM": 30
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dfplayer_volume",
+                        "id": "dfplayer_volume_6",
+                        "fields": {
+                          "VOLUME": 30
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF8": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_9",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_9"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_9",
+                          "fields": {
+                            "TEXT": "tono440"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO8": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_9",
+                    "fields": {
+                      "NAME": "tono"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_12",
+                          "fields": {
+                            "NUM": 440
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dac_tone",
+                        "id": "dac_tone_1",
+                        "fields": {
+                          "FREQ": 440
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF9": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_10",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_10"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_10",
+                          "fields": {
+                            "TEXT": "tono1000"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO9": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_10",
+                    "fields": {
+                      "NAME": "tono"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_13",
+                          "fields": {
+                            "NUM": 1000
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dac_tone",
+                        "id": "dac_tone_2",
+                        "fields": {
+                          "FREQ": 1000
+                        }
+                      }
+                    }
+                  }
+                },
+                "IF10": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_11",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_11"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_11",
+                          "fields": {
+                            "TEXT": "silencio"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO10": {
+                  "block": {
+                    "type": "variable_set",
+                    "id": "variable_set_11",
+                    "fields": {
+                      "NAME": "tono"
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "math_number",
+                          "id": "math_number_14",
+                          "fields": {
+                            "NUM": 0
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "dac_silencio",
+                        "id": "dac_silencio_1"
+                      }
+                    }
+                  }
+                },
+                "IF11": {
+                  "block": {
+                    "type": "logic_compare",
+                    "id": "logic_compare_12",
+                    "fields": {
+                      "OP": "EQ"
+                    },
+                    "inputs": {
+                      "A": {
+                        "block": {
+                          "type": "websocket_message",
+                          "id": "websocket_message_12"
+                        }
+                      },
+                      "B": {
+                        "block": {
+                          "type": "text",
+                          "id": "text_12",
+                          "fields": {
+                            "TEXT": "parar"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO11": {
+                  "block": {
+                    "type": "dfplayer_stop",
+                    "id": "dfplayer_stop_1"
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "websocket_send",
+                  "id": "websocket_send_1",
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "text_join",
+                        "id": "text_join_1",
+                        "extraState": {
+                          "itemCount": 7
+                        },
+                        "inputs": {
+                          "ADD0": {
+                            "block": {
+                              "type": "text",
+                              "id": "text_13",
+                              "fields": {
+                                "TEXT": "pista="
+                              }
+                            }
+                          },
+                          "ADD1": {
+                            "block": {
+                              "type": "variable_get",
+                              "id": "variable_get_1",
+                              "fields": {
+                                "NAME": "pista"
+                              }
+                            }
+                          },
+                          "ADD2": {
+                            "block": {
+                              "type": "text",
+                              "id": "text_14",
+                              "fields": {
+                                "TEXT": ";vol="
+                              }
+                            }
+                          },
+                          "ADD3": {
+                            "block": {
+                              "type": "variable_get",
+                              "id": "variable_get_2",
+                              "fields": {
+                                "NAME": "vol"
+                              }
+                            }
+                          },
+                          "ADD4": {
+                            "block": {
+                              "type": "text",
+                              "id": "text_15",
+                              "fields": {
+                                "TEXT": ";tono="
+                              }
+                            }
+                          },
+                          "ADD5": {
+                            "block": {
+                              "type": "variable_get",
+                              "id": "variable_get_3",
+                              "fields": {
+                                "NAME": "tono"
+                              }
+                            }
+                          },
+                          "ADD6": {
+                            "block": {
+                              "type": "text",
+                              "id": "text_16",
+                              "fields": {
+                                "TEXT": ";df=1"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

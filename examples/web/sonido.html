@@ -1,0 +1,154 @@
+<!--
+name: Sonido por WebSocket
+description: DFPlayer Mini y tono por el DAC de A0 desde esta página; las órdenes viajan por WebSocket y el estado vuelve al navegador.
+category: WebSocket
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonido por WebSocket</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--acc:#6c5ce7;--ok:#4ade80;--err:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
+  .caja{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;width:100%;max-width:420px}
+  h1{font-size:1.15rem;margin:0 0 6px}
+  .estado{font-size:.8rem;color:var(--dim);margin:0 0 16px}
+  .estado.ok{color:var(--ok)}
+  .estado.err{color:var(--err)}
+  h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:18px 0 8px}
+  .fila{display:flex;gap:8px}
+  select{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;padding:10px}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  button{border:0;border-radius:10px;padding:12px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;color:#fff;background:var(--acc)}
+  button.sec{background:#21262d;color:var(--text)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .registro{font-size:.72rem;color:var(--dim);margin:16px 0 0;min-height:1.2em;font-family:monospace}
+  .pie{font-size:.72rem;color:var(--dim);margin-top:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<main class="caja">
+  <h1>Sonido del robot</h1>
+  <p class="estado" id="estado">Conectando…</p>
+
+  <h2>DFPlayer Mini</h2>
+  <div class="fila">
+    <select id="pista" aria-label="Número de pista">
+      <option value="1">Pista 1</option>
+      <option value="2">Pista 2</option>
+      <option value="3">Pista 3</option>
+    </select>
+    <button id="reproducir" type="button" disabled>Reproducir</button>
+  </div>
+  <div class="fila" style="margin-top:8px">
+    <button class="sec" id="parar" type="button" disabled>Parar</button>
+  </div>
+
+  <h2>Volumen <span id="etiquetaVol">20</span></h2>
+  <input type="range" id="vol" min="10" max="30" step="5" value="20" aria-label="Volumen del DFPlayer">
+
+  <h2>Tono por el DAC (A0)</h2>
+  <div class="fila">
+    <button class="sec" data-tono="440" type="button" disabled>440 Hz</button>
+    <button class="sec" data-tono="1000" type="button" disabled>1000 Hz</button>
+    <button class="sec" data-tono="silencio" type="button" disabled>Silencio</button>
+  </div>
+
+  <p class="registro" id="registro">—</p>
+  <p class="pie">Tabla de sonido en el DFPlayer: 0001.mp3, 0002.mp3 y 0003.mp3. Buzzer pasivo entre A0 y GND.</p>
+</main>
+<script>
+(function () {
+  var estado = document.getElementById('estado');
+  var registro = document.getElementById('registro');
+  var pista = document.getElementById('pista');
+  var vol = document.getElementById('vol');
+  var etiquetaVol = document.getElementById('etiquetaVol');
+  var botones = Array.prototype.slice.call(document.querySelectorAll('button'));
+  var ws = null;
+  var intentos = 0;
+
+  function anotar(txt) { registro.textContent = txt; }
+
+  function marcar(txt, clase) {
+    estado.textContent = txt;
+    estado.className = 'estado' + (clase ? ' ' + clase : '');
+  }
+
+  function habilitar(si) {
+    botones.forEach(function (b) { b.disabled = !si; });
+  }
+
+  function aplicar(t) {
+    var datos = {};
+    t.split(';').forEach(function (p) {
+      var i = p.indexOf('=');
+      if (i > 0) datos[p.slice(0, i)] = p.slice(i + 1);
+    });
+    if (datos.vol !== undefined) {
+      vol.value = datos.vol;
+      etiquetaVol.textContent = datos.vol;
+    }
+    if (datos.pista !== undefined) pista.value = datos.pista;
+    var tono = datos.tono === '0' ? 'silencio' : datos.tono + ' Hz';
+    anotar('pista ' + datos.pista + ' · volumen ' + datos.vol + ' · ' + tono);
+    marcar(datos.df === '0' ? 'Conectado · DFPlayer sin respuesta' : 'Conectado', 'ok');
+  }
+
+  function enviar(orden) {
+    if (!ws || ws.readyState !== 1) return;
+    anotar('enviado ' + orden);
+    ws.send(orden);
+  }
+
+  function conectar() {
+    marcar(intentos ? 'Reconectando…' : 'Conectando…', '');
+    habilitar(false);
+    ws = new WebSocket('ws://' + location.host + '/');
+
+    ws.onopen = function () {
+      intentos = 0;
+      habilitar(true);
+      anotar('conexión abierta');
+      ws.send('?');
+    };
+
+    ws.onmessage = function (evento) { aplicar(String(evento.data)); };
+
+    ws.onclose = function () {
+      habilitar(false);
+      anotar('conexión cerrada');
+      if (intentos++ < 5) {
+        marcar('Sin conexión · reintento ' + intentos, 'err');
+        setTimeout(conectar, 1000);
+      } else {
+        marcar('Sin conexión · recargue la página', 'err');
+      }
+    };
+  }
+
+  document.getElementById('reproducir').addEventListener('click', function () {
+    enviar('pista' + pista.value);
+  });
+
+  document.getElementById('parar').addEventListener('click', function () {
+    enviar('parar');
+  });
+
+  vol.addEventListener('change', function () { enviar('vol' + vol.value); });
+
+  document.querySelectorAll('button[data-tono]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-tono');
+      enviar(v === 'silencio' ? 'silencio' : 'tono' + v);
+    });
+  });
+
+  conectar();
+})();
+</script>
+</body>
+</html>
